@@ -45,6 +45,8 @@ The last column is the point: a topic label gives an agent no reason to open a d
 | --- | --- | --- | --- |
 | `packages/domain/` | Entities, validation, unit parsing, suggestion engine, favourite rules | ECMAScript built-ins only; no Node or DOM APIs; tests may import `vitest` and `fast-check` | Importing I/O or the clock here makes suggestions non-deterministic and the property tests meaningless; floating-point division can misplace the 0.5 ratio boundary. A rule change without updating §3's table silently changes what every person is told. |
 | `apps/server/` | HTTP API, household session, persistence, migrations, operator CLI, (M2) provider adapters | `packages/domain`, DB driver, HTTP framework | A route added without the session guard exposes a household's data; skipping the mount check, the pre-upgrade backup or the single migration transaction can leave a half-upgraded DB with no copy to go back to on a self-hosted box. |
+| `apps/server/migrations/` | Ordered SQL schema changes | SQLite | SQLite silently ignores `PRAGMA foreign_keys` inside a transaction and `COMMIT` ends the upgrade early. `pnpm migrations:check` rejects both. |
+| `apps/server/src/persistence/` | Database lifecycle, repositories, concurrency | Drizzle, better-sqlite3, domain | Opening read-write before inspecting can change a file an older image must leave untouched. Writing before backup loses the recovery point. |
 | `apps/web/` | PWA UI, i18n, forms | `packages/domain`, UI libraries | A hard-coded string breaks French users; re-implementing a rule here instead of importing it makes the screen disagree with the server. Runtime imports must appear in `dependencies` or the production licence check misses code bundled for browsers. |
 | `apps/web/src/i18n/locales/` | English and formal French messages | ICU JSON | Adding a key to one locale fails CI. Reviewers must catch concatenation around translations and require one ICU message with arguments (Constitution §5.1). |
 | `tools/checks/` | Locale, manifest and dependency checks | Node, ICU parser, semver, SPDX parser, pnpm | ASCII word boundaries misread accented words. A global exception can let informal French ship. The offline GPL fixture proves the `--prod` check sees forbidden dependencies. Allowing production `link:` would hide them from pnpm's report. |
@@ -74,6 +76,14 @@ Trim text before counting Unicode code points. Blank optional fields become `nul
 | Rating | person, through its shot | `shotId` (unique, foreign key to Shot), `taste` (−2..+2), `strength` (−1..+1), `overall` (1–5) | — | One per shot. Written with its suggestion in one transaction | 0 |
 | Suggestion | person, through its shot | `shotId` (unique, foreign key to Shot), `kind` (`adjust` \| `keep`), `reasonKey` | `variable` (`grind` \| `yield`), `from`, `to` | Only adjustments have `variable/from/to`. The server adds `shotId` and `createdAt` to the decision. Equipment edits never recompute it | As for Shot |
 | Favourite | person × coffee | `personId`, `coffeeId`, `shotId`, `activeFrom` | `replacedAt` | One active per person × coffee. `promoteFavourite(personId, shotId)` derives the coffee from that person's rated shot via its bag (X15) | — |
+
+Server-only storage (not domain entities) includes the following.
+
+- `people.creation_key` uniquely identifies a create request within a household. It never appears in API responses.
+- `sessions` holds the token hash, login, nullable active person, selection revision, creation time, last use and expiry.
+- `schema_migrations(version, name, applied_at, app_version)` records each applied SQL file. The highest version is the schema version.
+
+The bag mapper gets `householdId` from its coffee. Ratings and suggestions each have a unique shot reference. Only the SQL rows carry a separate ID for these two entities. The partial unique index on favourites permits one active row per person and coffee.
 
 `checkRecipeCore` checks grind, dose and yield. A prefill carries only these values and the grinder ID. `checkStoredShot` also requires extraction time. `validateShotRecipe` checks a new shot against the current grinder and validates its optional note. Invalid stored values raise `DomainInvariantError` in the engine and prefill check. An equipment edit can trigger row E or a prefill warning without invalidating a stored shot.
 
@@ -126,6 +136,16 @@ The owner approved the table with the yield cap in CREMA-5 Q1 (option b). Read f
 - Edits to shared records use optimistic concurrency. The client sends the `version` it loaded. The server updates only if that version matches, then increments it. Otherwise it returns 409 `stale_version` and changes nothing.
   - So the first save wins, and the second editor sees a localised "someone else changed this, reload" message (X14). There is no last-write-wins.
 
+Call `updateVersioned(tx, entity, {id, householdId, expectedVersion, changes, now})` inside the caller’s `BEGIN IMMEDIATE` transaction. The caller validates the merged record and enforces rules such as `bag_has_shots` in that transaction. The helper requires a positive integer version and at least one editable field. Calling it outside a transaction throws `NotInTransactionError`.
+
+| Entity | Editable fields |
+| --- | --- |
+| grinder | `name, stepSize, finerIs, minSetting, maxSetting, archivedAt` |
+| coffee | `roaster, name, origin, process, roastLevel, archivedAt` |
+| bag | `coffeeId, roastDate, openedDate, archivedAt` |
+
+The update matches ID, household and version together. Both current and destination coffees must belong to the household for a bag change. Missing or out-of-scope records raise `NotFoundError` (404). A version conflict raises `StaleVersionError` (409 with `currentVersion`). Success returns the mapped record with the next version and `updatedAt` set to `now`.
+
 ### Prefill source
 
 - Next-shot form on a bag: the person's **newest shot on that bag by shot `createdAt`**, with its current suggestion applied if it has one. If that shot is unrated, its recipe is used as is, with a prompt to rate it. Re-rating an older shot doesn't change which shot is newest.
@@ -167,7 +187,9 @@ The owner approved the table with the yield cap in CREMA-5 Q1 (option b). Read f
 - **Provisioning:** the operator runs `crema setup` in the container, for example `docker compose run --rm crema crema setup`.
   - It asks for the household name, a username and a password (or reads `--password-stdin`).
   - It refuses with a non-zero exit, changing nothing, if `DATA_DIR/crema.sqlite` already exists (X12). It never migrates.
-  - Otherwise it creates the schema, the household and the login in `crema.sqlite.tmp`, then renames it to `crema.sqlite`. An interrupted setup leaves no DB, so it can be re-run (a leftover temp file is overwritten).
+  - Setup also refuses orphaned `crema.sqlite-wal`, `-shm` or `-journal` files. Move them aside with their database.
+  - Setup creates a private `crema.sqlite.setup-<16 hex>.tmp` in DELETE journal mode. Schema, household and login commit together. It closes and syncs the file, links it to `crema.sqlite` without replacing any existing file, syncs the directory, removes its own temporary name and syncs the directory again.
+  - An interruption before the link allows a retry. Leftover files are listed and never deleted automatically. Remove them only when no setup is running. A failed unlink gives a warning. If a directory sync fails after publication, `setup.durability_uncertain` means the household was installed. Start the server and sign in to check it. Repeat setup only if the file is gone after restart.
   - It ends by printing "start (or restart) the server". The docs say to run it before the first server start; a server already running in `setup_required` mode picks up the new DB only after a restart.
 - **Before setup:** the server runs without creating any DB file, `/healthz` reports `setup_required`, the web app shows a localised setup instruction screen, and `POST /api/auth/login` returns `not_set_up`.
 - **Public routes:** the session guard covers `/api/*`. Within it, only `POST /api/auth/login` is public; logout and everything else need a session. Outside it, `GET /healthz` and the static app shell and assets are public, so the sign-in and setup screens load (X11).
@@ -175,49 +197,101 @@ The owner approved the table with the yield cap in CREMA-5 Q1 (option b). Read f
 - **Recovery:** `crema reset-password` (CLI) resets a forgotten login.
 - **Trade-off:** a web-based first-run wizard is friendlier, but an instance exposed before setup could be claimed by anyone. A CLI step keeps the operator in control. Revisit in M3 guided onboarding.
 
+### Sessions
+
+The server signs the `crema_session` cookie with HMAC-SHA256 and stores only the SHA-256 hash of the random 32-byte token. The cookie has `HttpOnly`, `Path=/`, `SameSite=Lax`, a 30-day maximum age and `Secure` on HTTPS or with `X-Forwarded-Proto: https`. Requests more than 24 hours after the last renewal extend both the stored expiry and the cookie by 30 days from that request. A request after expiry deletes the row and gets 401. Logout revokes the session and clears the cookie.
+
+Login verifications run one at a time, with up to 20 waiting. A failure holds the queue for one second. `shortcut: a global queue can delay a household sign-in during a flood, revisit per-client limits for M4`.
+
+Only `GET /api/session` uses the header-free `sessionSummary` reader. Personal routes including M1-07 and M1-08 must obtain the active ID through `requireActivePerson(c)`. Send `X-Crema-Person` with the ULID shown in the tab. The helper compares it to the current session selection before reading preferences and inside the transaction for writes. An outdated tab gets 409 without changing either profile.
+
+| Route | Contract |
+| --- | --- |
+| `POST /api/auth/login` | Send `{username, password}`. Returns `{household: {name}, activePersonId: null, selectionRevision: 0}` and the cookie. |
+| `POST /api/auth/logout` | Send `{}`. Returns 204. |
+| `GET /api/session` | Returns `{household: {name}, activePersonId, selectionRevision}`. |
+| `POST /api/session/person` | Send `{personId, expectedRevision}`. Under the write lock, check the revision before looking up the person. Return `{activePersonId, selectionRevision}`. Even picking the same person increments the revision. |
+| `GET /api/people` | Returns a list in creation order. Each item contains only `{id, displayName, language}`. |
+| `POST /api/people` | Send `Idempotency-Key`, display name, language and optional targets. Defaults come from the domain. Returns a list item with 201 or the existing item with 200 on replay, even if the draft changed. Selection stays unchanged. |
+| `GET /api/me` | Returns the full active person. |
+| `PATCH /api/me` | Returns the updated active person. Only `displayName`, `language`, `targetRatio`, `targetTimeMinS` and `targetTimeMaxS` are editable. The domain validates the merged record. |
+
 ### API errors and configuration
 
-The server returns `{error: {code, messageKey, details}}`. It sends keys, and the client translates the message in the person's language. A protected route without a session returns 401, including logout. See [First run and sign-in](#first-run-and-sign-in) for the public routes.
+After checking the session, unsafe methods require an `application/json` object up to 16 KiB. This content type requirement, the same-site cookie and the absence of CORS permissions guard against cross-site requests. Unknown API paths with a session return JSON 404. The error shape is `{error: {code, messageKey, details}}`. The client translates `error.<code>` in the person’s language. Empty details are `{}`.
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `unauthenticated` | 401 | Missing, invalid, revoked or expired session |
+| `invalid_credentials` | 401 | Unknown user or incorrect password |
+| `not_set_up` | 503 | Login before setup |
+| `too_many_attempts` | 429 | Login queue full |
+| `invalid_json` | 400 | Malformed JSON or a non-object body |
+| `unsupported_media_type` | 415 | Missing or incorrect content type |
+| `payload_too_large` | 413 | More than 16 KiB |
+| `validation_failed` | 422 | See `details.issues` for field errors |
+| `idempotency_key_required` | 400 | Missing key or outside `[A-Za-z0-9_-]{8,64}` |
+| `person_required` | 400 | Missing or malformed person header |
+| `no_active_person` | 409 | Choose a profile first |
+| `person_mismatch` | 409 | Tab differs from `details.activePersonId` |
+| `selection_changed` | 409 | Stale choice. Details give `activePersonId` and `selectionRevision` |
+| `stale_version` | 409 | Shared record changed. See `details.currentVersion` |
+| `not_found` | 404 | Unknown API route or record |
+| `internal` | 500 | Unexpected failure logged without request bodies or secrets |
 
 | Environment variable | Contract |
 | --- | --- |
-| `DATA_DIR` | Required local volume for the database and backups. |
+| `DATA_DIR` | Required local volume for the database and backups. The image defaults to `/data`. Empty counts as unset. |
 | `PORT` | Optional HTTP listening port, default `3000`. |
-| `SESSION_SECRET` | Required server secret for household sessions. Never log it. |
+| `SESSION_SECRET` | Required only by the server, at least 32 characters. Rotating it signs everyone out. Never log it. |
 | `CREMA_DEV_ALLOW_UNMOUNTED_DATA` | Development only. See the mount check below. |
 | `VISION_PROVIDER` and the provider key | Optional from M2, configured together on the server. Keep the key out of logs and the client. |
 
 ### Storage contract
 
-- `DATA_DIR` is required.
-- **Storage checks** run first in the server and every CLI command that accesses storage, in this order, and exit non-zero with a localised-key diagnostic on the first failure:
-  1. `DATA_DIR` is set.
-  2. `DATA_DIR` is a mount point (found in `/proc/self/mountinfo`).
-  3. `DATA_DIR` is writable (a probe file is written and deleted).
-- The Dockerfile declares **no `VOLUME`**, so an unmounted container can't silently get an anonymous volume. The compose file uses a named volume.
-- For local development without a container, `CREMA_DEV_ALLOW_UNMOUNTED_DATA=1` skips check 2. It logs a warning on every start, and the container image never sets it.
+The server and every command that touches storage check these conditions in order before opening a database.
+
+1. Require a nonempty `DATA_DIR` (`storage.data_dir_unset`).
+2. Resolve symlinks and require an existing directory (`storage.data_dir_missing`).
+3. Match the exact mount point in `/proc/self/mountinfo` (`storage.not_mounted`). For local development only, `CREMA_DEV_ALLOW_UNMOUNTED_DATA=1` skips this step and logs a warning on every start.
+4. Create, write and remove a private probe. A read-only mount gives `storage.read_only`.
+5. Other probe failures give `storage.not_writable` with process and owner UIDs. Check the directory permissions and disk space.
+
+The image declares no `VOLUME` and never sets the development bypass. The runtime user `node` owns `/data` so a new named volume is writable. Use local storage with hard links. Network filesystems cannot guarantee SQLite locking.
 
 ### Start-up and commands
 
-| Command | What it does, in order |
-| --- | --- |
-| Server start | Storage checks. If `crema.sqlite` does not exist: serve in `setup_required` mode and create nothing. Otherwise: refuse if the DB schema is newer than this build, or if the DB has no household ("not created by `crema setup`; move it aside and run setup"); if migrations are pending, write the backup copy, then migrate (see Migrations). Then serve. |
-| `crema setup` | Storage checks. Refuse if `crema.sqlite` exists. Otherwise build it in a temp file and rename it into place (see "First run and sign-in"). |
-| `crema reset-password` | Storage checks. Refuse if there is no DB, or if its schema version differs from this build ("run the image that matches your data, or start the server once to upgrade first"). Otherwise update the login hash in one transaction. Never migrates. |
-| `crema --version` | Prints the app version and the schema version this build expects. Touches nothing. |
+Run one server per volume. Stop it before an upgrade or restore. M1 checks for concurrent upgrades at startup. A volume lock to prevent upgrades while an older server is serving is planned for M3.
 
-- **One server per volume.** The docs (M1-09) say to run a single Crema Fox server per data volume, to stop the running server before starting a new image (`docker compose up -d` with a new tag does this), and to stop it before a restore. M1 does not enforce this; a volume lock is M3 work. As a cheap guard, the migration runner re-reads the schema version inside its write transaction (`BEGIN IMMEDIATE`), so a second process started at the same moment finds nothing pending.
-- Network filesystems are not supported for `DATA_DIR` (SQLite's locking is unreliable there); the docs say so.
+1. Check storage, then validate `SESSION_SECRET` (`config.session_secret_missing`) and the decimal port 1–65535 (`config.port_invalid`).
+2. If `crema.sqlite` is absent, serve without a database. Health returns 200 `{"status":"setup_required"}`. After setup restart the server. A ready server uses `SELECT 1` for health and reports 200 `ok` or 503 `error`.
+3. Inspect the existing file read-only. Refuse an unreadable file (`db.unreadable`), missing migration table or household count other than one (`db.not_from_setup`), gaps or different filenames (`db.schema_mismatch`), or a newer version (`db.schema_newer`). For newer schemas the message names both versions and the backups folder. Run the newer image or follow [Manual restore](#manual-restore).
+4. Close the reader. Open read-write, switch to WAL, enable foreign keys and full synchronization, then take `BEGIN IMMEDIATE`. Connections have a 5 s busy timeout. Retry a busy WAL switch every 50 ms up to the deadline. A busy database before the transaction gives `db.busy`. Stop the competing process and retry.
+5. Repeat the complete inspection under the lock, even when no work appeared pending. Roll back on refusal or when current. Otherwise back up and migrate as described below. Serve only after success.
+
+Operator prompts and diagnostics print the code in English and French. Exit codes are 0 for success, 1 for a refusal or failure and 2 for CLI usage errors. The CLI ignores `SESSION_SECRET` and `PORT`.
+
+| Command | Behaviour |
+| --- | --- |
+| `crema setup` | Check storage and publish a new database by hard link as described in [First run](#first-run-and-sign-in). For scripts use `crema setup --household NAME --username USER --password-stdin`. |
+| `crema reset-password` | Check storage and inspect read-only. Refuse absent data or a different schema. Read the new password, take the write lock and repeat the exact-version inspection. Update the hash and revoke every login session in one transaction. Never migrate. |
+| `crema --version` | Print `crema-fox <appVersion> schema <N>` using packaged migrations, without touching storage. |
+
+Use a trimmed username of 1–64 code points without control characters. Passwords have 12–1024 code points and are stored as salted scrypt hashes. Both commands hide password input on a terminal. With `--password-stdin` they strip one final LF or CRLF, preserve spaces and reject empty or multiline input.
 
 ### Migrations
 
-- **All pending migrations run in one transaction.** SQLite supports transactional schema changes. Either the whole chain commits and the DB is at the new version, or nothing changes. No intermediate schema is ever stored.
-  - Migrations may not contain statements that can't run inside a transaction (for example `PRAGMA foreign_keys`, `VACUUM`). Table rebuilds use `PRAGMA defer_foreign_keys` and run `PRAGMA foreign_key_check` before commit.
-  - *Check:* a lint/CI check over migration files, plus X13 step A2.
-- **Backup copy before migrating.** Before the migration transaction opens (`VACUUM INTO` can't run inside one), the server writes a backup with SQLite `VACUUM INTO` to a temp file, then renames it to `backups/crema-schema<fromVersion>-before-<appVersion>-<UTC timestamp>.sqlite`, and logs the path. If the backup can't be written (for example, disk full), the server exits non-zero without migrating. Backups are never deleted automatically in M1 (pruning is M3).
-- **Migration throws:** the transaction rolls back. The server exits non-zero, names the failed migration, says the DB is unchanged and the previous image can keep running, and prints the backup path. **No restore is needed.** A retry is simply a new start with a new backup.
-- **Process killed mid-migration:** SQLite discards the uncommitted transaction when the DB is next opened, so the DB stays at the old schema. Either image starts normally afterwards.
-- **Older image, newer DB:** an image whose latest migration is older than the DB's schema **always** refuses to start. It reports both schema versions, says to run the newer image or restore a backup by hand, and names `DATA_DIR/backups/` and the restore docs.
+Keep contiguous SQL files starting at `apps/server/migrations/0001_initial.sql` in `NNNN_lower_snake.sql` format. The build replaces `dist/migrations/` each time. `pnpm migrations:check` rejects transaction statements, `PRAGMA`, `VACUUM`, `ATTACH` and `DETACH`.
+
+**Backup copy before migrating.** While holding the write lock, create `DATA_DIR/backups/` if needed and sync `DATA_DIR`. Run `VACUUM INTO` on a second read-only connection outside any transaction to make a private `.backup-<16 hex>.tmp` file. Check its integrity and migration history against the locked database, sync the file and publish it with a hard link. Unlink the temporary name, sync the backups directory and log the path. A failure gives `backup.failed` before any migration SQL. No other writer can commit between the copy and upgrade.
+
+The name is `crema-schema<N>-before-<appVersion>-<YYYYMMDDTHHMMSSmmmZ>.sqlite` and matches `^crema-schema\d+-before-[0-9A-Za-z.+-]+-\d{8}T\d{9}Z\.sqlite$`. Use the later of UTC now and the newest existing timestamp plus 1 ms. Advance by 1 ms on collision. Never overwrite or automatically delete a backup in M1.
+
+**All pending migrations share the same transaction.** The runner sets `PRAGMA defer_foreign_keys = ON`, executes each file, checks the transaction remains open and records its history row. Run `PRAGMA foreign_key_check` before committing. SQLite discards uncommitted work after an interruption.
+
+- `migration.failed` or `migration.foreign_key_violation` after confirmed rollback means the database is unchanged. The previous image can keep running. The diagnostic gives the failed file, reason and backup path.
+- `migration.ended_transaction` means a file ended the transaction early. The database may be partly upgraded. Do not start the previous image. Restore the named backup manually.
+- `migration.rollback_failed` gives the original failure and the same manual restore instructions because rollback could not be confirmed.
 
 ### Manual restore
 

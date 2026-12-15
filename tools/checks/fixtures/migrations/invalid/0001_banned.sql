@@ -1,0 +1,10 @@
+BEGIN;
+COMMIT;
+END;
+ROLLBACK;
+SAVEPOINT;
+RELEASE;
+vacuum;
+ATTACH;
+DETACH;
+PRAGMA foreign_keys = OFF;

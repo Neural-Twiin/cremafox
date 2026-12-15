@@ -1,11 +1,50 @@
-import { resolve } from 'node:path'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
+import { guard } from './auth/guard'
+import type { Env } from './auth/session'
+import { body } from './http/body'
+import { ApiError, toResponse } from './http/errors'
+import { say } from './i18n'
+import type { Db } from './persistence/open'
+import { authRoutes } from './routes/auth'
+import { peopleRoutes } from './routes/people'
+import { sessionRoutes } from './routes/session'
 
-export const app = new Hono()
-const root = resolve(import.meta.dirname, '../../web')
+interface Options {
+  db: Db | null
+  staticRoot: string
+  secret: string
+  now?: () => number
+  log?: (message: string) => void
+  beforeWrite?: () => void
+  beforeSelect?: () => void
+}
 
-// shortcut: placeholder health payload with no storage checks, M1-04 adds storage checks and setup_required (X7, X12)
-app.get('/healthz', c => c.json({ status: 'ok' }))
-app.get('/assets/*', serveStatic({ root }), c => c.notFound())
-app.get('*', serveStatic({ root, path: 'index.html' }))
+export function createApp({ db, staticRoot: root, secret, now = Date.now, log = console.error,
+  beforeWrite, beforeSelect }: Options) {
+  const app = new Hono<Env>()
+  app.onError(error => {
+    const response = toResponse(error)
+    if (response.status === 500) log(say('http.internal'))
+    return response
+  })
+  app.get('/healthz', c => {
+    if (!db) return c.json({ status: 'setup_required' })
+    try {
+      db.$client.prepare('SELECT 1').get()
+      return c.json({ status: 'ok' })
+    } catch {
+      log(say('http.internal'))
+      return c.json({ status: 'error' }, 503)
+    }
+  })
+  app.use('/api/*', guard(db, secret, now), body)
+  authRoutes(app, db, secret, now)
+  sessionRoutes(app, beforeSelect)
+  peopleRoutes(app, beforeWrite)
+  app.get('/assets/*', serveStatic({ root }), c => c.notFound())
+  const shell = serveStatic({ root, path: 'index.html' })
+  app.get('*', (c, next) => /^\/api(?:\/|$)/.test(c.req.path) ? next() : shell(c, next))
+  app.notFound(c => /^\/api(?:\/|$)/.test(c.req.path) ? toResponse(new ApiError('not_found')) : c.text('', 404))
+  return app
+}

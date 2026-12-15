@@ -81,9 +81,9 @@ Every `/api/*` route returns 401 without a session, except exactly `POST /api/au
 
 #### X12 — Safe first run · M1-04, M1-05
 
-`crema setup` refuses, with a non-zero exit and no change, whenever `DATA_DIR/crema.sqlite` exists, from any image version. Setup builds the new DB in a temp file and renames it into place, so an interrupted setup leaves no `crema.sqlite` and can simply be re-run. Before setup, the server creates no DB file, `/healthz` reports `setup_required`, login returns a `not_set_up` error, and the web app shows a localised "not set up yet, run `crema setup`" screen.
+`crema setup` refuses, with a non-zero exit and no change, whenever `DATA_DIR/crema.sqlite` exists, from any image version. Setup builds the new DB in a private temp file and links it into place, so an interrupted setup leaves no `crema.sqlite` and can simply be re-run. Before setup, the server creates no DB file, `/healthz` reports `setup_required`, login returns a `not_set_up` error, and the web app shows a localised "not set up yet, run `crema setup`" screen.
 
-**Verification** — CLI/API tests (M1-04): run setup twice and compare a DB checksum; run setup from a newer migration set against an older configured fixture: checksum unchanged, and the old server still starts; kill setup before the rename: no `crema.sqlite`, and a re-run succeeds; start the server on an empty volume: no `crema.sqlite` appears, health and login answer as above; start the server on a `crema.sqlite` with no household: it exits non-zero with the "not created by `crema setup`" message. e2e against an un-set-up instance for the screen (M1-05).
+**Verification** — CLI/API tests (M1-04): run setup twice and compare a DB checksum; run setup from a newer migration set against an older configured fixture: checksum unchanged, and the old server still starts; kill setup before the link: no `crema.sqlite`, and a re-run succeeds; start the server on an empty volume: no `crema.sqlite` appears, health and login answer as above; start the server on a `crema.sqlite` with no household: it exits non-zero with the "not created by `crema setup`" message. e2e against an un-set-up instance for the screen (M1-05).
 
 #### X13 — Upgrade and manual recovery · M1-04, M1-09
 

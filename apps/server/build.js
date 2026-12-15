@@ -1,12 +1,11 @@
+import { cpSync, rmSync } from 'node:fs'
 import { build } from 'esbuild'
-import manifest from './package.json' with { type: 'json' }
+import { options } from './esbuild.options.js'
 
-await build({
-  entryPoints: ['src/main.ts'],
-  bundle: true,
-  platform: 'node',
-  target: 'node22',
-  format: 'esm',
-  external: Object.keys(manifest.dependencies).filter(name => !name.startsWith('@crema/')),
-  outfile: 'dist/main.js',
-})
+await build({ ...options(), entryPoints: ['src/main.ts', 'src/cli.ts'], outdir: 'dist' })
+
+function copyMigrations(src, dest) {
+  rmSync(dest, { recursive: true, force: true })
+  cpSync(src, dest, { recursive: true })
+}
+copyMigrations('migrations', 'dist/migrations')

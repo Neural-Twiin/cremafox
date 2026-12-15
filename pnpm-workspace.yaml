@@ -4,4 +4,10 @@ packages:
   - tools/*
 
 allowBuilds:
+  better-sqlite3: true
   esbuild: true
+
+# Keep optional drivers used only to typecheck Drizzle out of the server image.
+resolvePeersFromWorkspaceRoot: false
+autoInstallPeers: false
+dedupePeerDependents: false
