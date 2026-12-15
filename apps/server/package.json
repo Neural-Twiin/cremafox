@@ -11,7 +11,6 @@
     "dist"
   ],
   "dependencies": {
-    "gpl-fixture": "file:../../tools/checks/fixtures/seeded-gpl/gpl-fixture",
     "@hono/node-server": "2.1.11",
     "hono": "5.0.2"
   },
