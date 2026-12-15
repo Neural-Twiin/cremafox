@@ -5,6 +5,19 @@ import { mountPath } from './support/instance'
 
 test.describe('empty volume', () => {
   test.use({ instanceKind: 'fresh' })
+  test('AC14.8 failed requests retain only the pathname from the URL', async ({ page, evidence }) => {
+    await page.goto('/')
+    await expect(page.locator('code')).toBeVisible()
+    await page.route('**/probe.png?*', route => route.abort())
+    const failed = page.waitForEvent('requestfailed')
+    await page.evaluate(() => { new Image().src = '/probe.png?password=FakePass123!#private' })
+    const request = await failed
+    expect(evidence.requests).toEqual([{
+      t: expect.any(Number), method: 'GET', pathname: '/probe.png', resourceType: 'image',
+      errorText: request.failure()!.errorText,
+    }])
+  })
+
   test('AC1 setup at root and deep link, copy and reload without creating a database', async ({ page, instance }) => {
     const { setup, common } = copy()
     const command = 'docker compose run --rm crema crema setup'

@@ -51,4 +51,6 @@ jobs:
         if: failure() && steps.smoke.outcome == 'failure'
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            test-results/**/failure-evidence.json

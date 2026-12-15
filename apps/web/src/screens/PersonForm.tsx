@@ -157,7 +157,7 @@ export function PersonForm() {
         <p ref={warning} role="alert" tabIndex={-1}>{t('person.createUnconfirmed')}</p>
         <h2>{t('person.checkListTitle')}</h2>
         {checkList === 'failed' && <div role="alert">
-          {t('error.network')}
+          {t('person.listUnavailable')}
           <button onClick={reloadList}>{t('person.reloadList')}</button>
         </div>}
         {Array.isArray(checkList) && <ul>{sorted(checkList, locale).map(p => <li key={p.id}>{p.displayName}</li>)}</ul>}

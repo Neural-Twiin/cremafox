@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { checkScreen } from './support/checks'
 import { chip, click, copy, error, fillProfile, first, input, me, other, people, pick, picker,
   seed, session, shell, signIn, submit, test } from './fixtures'
 
@@ -310,7 +311,10 @@ for (const fault of ['lost', 'undelivered', '500', '422', 'edit', 'reload', 'lis
         await expect(page.getByRole('dialog')).toHaveCount(0)
       } else await expect(warning).toBeFocused()
       if (fault === 'listFailed' || fault === 'list401') {
-        await expect(page.getByText(copy().error.network)).toBeVisible()
+        await expect(page.getByRole('button', { name: copy().person.reloadList })).toBeVisible()
+        await expect(page.locator('body')).not.toContainText(copy().error.network)
+        await expect(page.getByRole('alert').filter({ hasText: copy().person.listUnavailable })).toBeVisible()
+        if (fault === 'listFailed') await checkScreen(page, 'list-unavailable')
         await click(page, copy().person.reloadList)
       }
       await expect(page.locator('section ul')).toHaveCount(1)

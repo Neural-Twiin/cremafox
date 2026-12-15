@@ -27,6 +27,7 @@
     "activateFailed": "{name} was added, but Crema Fox couldn’t switch to them. Try again.",
     "createUnconfirmed": "We couldn’t confirm this was saved. Check the list.",
     "checkListTitle": "People in this household",
+    "listUnavailable": "Crema Fox can’t load the list right now. Try again.",
     "reloadList": "Reload the list"
   },
   "grinder": {

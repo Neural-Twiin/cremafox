@@ -1,14 +1,51 @@
-import { test as base, expect, type Page } from '@playwright/test'
-import { startInstance } from './support/instance'
+import { writeFileSync } from 'node:fs'
+import { test as base, expect, type BrowserContext, type Page, type Request } from '@playwright/test'
+import { startInstance, workerLifecycle } from './support/instance'
 
 import en from '../apps/web/src/i18n/locales/en.json' with { type: 'json' }
 import fr from '../apps/web/src/i18n/locales/fr.json' with { type: 'json' }
 
 export type Instance = Awaited<ReturnType<typeof startInstance>>
-export const test = base.extend<{ instanceKind: 'fresh' | 'household', instance: Instance }>({
+function requestFailure(request: Request, start: number) {
+  return {
+    t: Date.now() - start,
+    method: request.method(),
+    pathname: new URL(request.url()).pathname,
+    resourceType: request.resourceType(),
+    errorText: request.failure()!.errorText,
+  }
+}
+
+export const test = base.extend<{
+  instanceKind: 'fresh' | 'household'
+  instance: Instance
+  evidence: { requests: ReturnType<typeof requestFailure>[], lifecycle: ReturnType<typeof workerLifecycle> }
+}, { lifecycle: ReturnType<typeof workerLifecycle> }>({
+  lifecycle: [async ({}, use, info) => {
+    if (process.env.CI) console.log(`workers=${info.config.workers} retries=${info.project.retries}`)
+    await use(workerLifecycle(info.project.outputDir, info.workerIndex))
+  }, { scope: 'worker' }],
+  // The instance depends on this fixture so its teardown runs before attachment.
+  evidence: async ({ browser, lifecycle }, use, info) => {
+    const start = Date.now()
+    const requests: ReturnType<typeof requestFailure>[] = []
+    const observe = (context: BrowserContext) => {
+      context.on('requestfailed', request => requests.push(requestFailure(request, start)))
+    }
+    browser.on('context', observe)
+    await use({ requests, lifecycle })
+    browser.off('context', observe)
+    if (info.status === 'failed' || info.status === 'timedOut') {
+      const name = 'failure-evidence.json'
+      const path = info.outputPath(name)
+      const evidence = { worker: info.workerIndex, requests, lifecycle: lifecycle.snapshot(start) }
+      writeFileSync(path, JSON.stringify(evidence, null, 2))
+      await info.attach(name, { path, contentType: 'application/json' })
+    }
+  },
   instanceKind: ['household', { option: true }],
-  instance: async ({ instanceKind }, use) => {
-    const instance = await startInstance({ setUp: instanceKind === 'household' })
+  instance: async ({ instanceKind, evidence }, use) => {
+    const instance = await startInstance({ setUp: instanceKind === 'household', lifecycle: evidence.lifecycle })
     try {
       await use(instance)
     } finally {

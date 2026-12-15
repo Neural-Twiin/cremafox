@@ -27,6 +27,7 @@
     "activateFailed": "{name} a été ajouté, mais Crema Fox n’a pas pu passer à ce profil. Réessayez.",
     "createUnconfirmed": "Nous n’avons pas pu confirmer l’enregistrement. Vérifiez la liste.",
     "checkListTitle": "Personnes de ce foyer",
+    "listUnavailable": "Crema Fox ne peut pas charger la liste pour l’instant. Réessayez.",
     "reloadList": "Recharger la liste"
   },
   "grinder": {
