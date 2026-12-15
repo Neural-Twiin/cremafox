@@ -1,0 +1,15 @@
+{
+  "en": {
+    "cup": "Tone"
+  },
+  "fr": {
+    "cup": "Le ton"
+  },
+  "allowlist": [
+    {
+      "key": "cup",
+      "token": "ton",
+      "reason": "Means tone"
+    }
+  ]
+}

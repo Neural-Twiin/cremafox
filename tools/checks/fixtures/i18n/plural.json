@@ -1,0 +1,9 @@
+{
+  "en": {
+    "cup": "{count} cups"
+  },
+  "fr": {
+    "cup": "{count, plural, one {tu peux} other {# tasses}}"
+  },
+  "allowlist": []
+}

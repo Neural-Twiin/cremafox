@@ -1,0 +1,12 @@
+{
+  "en": {
+    "cup": "Coffee",
+    "title": "",
+    "missing": "Missing"
+  },
+  "fr": {
+    "cup": "Ton café",
+    "title": "Nom"
+  },
+  "allowlist": []
+}

@@ -1,0 +1,9 @@
+{
+  "en": {
+    "cup": "{choice} {ton}"
+  },
+  "fr": {
+    "cup": "{ton} {choice, select, tu {vous} other {nous}}"
+  },
+  "allowlist": []
+}

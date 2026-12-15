@@ -1,0 +1,20 @@
+{
+  "name": "@crema/server",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "build": "node build.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "hono": "5.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

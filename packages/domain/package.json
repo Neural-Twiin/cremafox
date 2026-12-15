@@ -1,0 +1,13 @@
+{
+  "name": "@crema/domain",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit"
+  },
+  "exports": "./src/index.ts",
+  "devDependencies": {
+    "fast-check": "4.11.0"
+  }
+}

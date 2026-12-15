@@ -1,0 +1,31 @@
+{
+  "name": "crema-fox",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": { "node": ">=22.18 <23" },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r typecheck && tsc -p tsconfig.tooling.json --noEmit",
+    "test": "vitest run --reporter=verbose",
+    "i18n:check": "node tools/checks/src/i18n-check.ts",
+    "manifests:check": "node tools/checks/src/manifest-check.ts",
+    "licenses:check": "node tools/checks/src/license-check.ts",
+    "build": "pnpm -r build",
+    "test:container": "vitest run --config tests/container/vitest.config.ts",
+    "test:e2e:install": "playwright install chromium",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm i18n:check && pnpm manifests:check && pnpm licenses:check && pnpm build"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "playwright-core": "1.66.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

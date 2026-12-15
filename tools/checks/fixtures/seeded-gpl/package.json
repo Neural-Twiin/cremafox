@@ -1,0 +1,8 @@
+{
+  "name": "seeded-gpl",
+  "private": true,
+  "license": "Apache-2.0",
+  "dependencies": {
+    "gpl-fixture": "file:./gpl-fixture"
+  }
+}
