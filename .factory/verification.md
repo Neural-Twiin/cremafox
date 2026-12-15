@@ -9,3 +9,9 @@ Use these steps to capture the Crema Fox app shell in English and French.
 # Scratch clones
 
 **Keep scratch edits brief while a Builder is active.** ESLint 10 uses the config nearest each file, so a disposable clone under `.factory-tmp/` uses its own config. Running `pnpm lint` from the repository root still lints the clone.
+
+# Domain probes
+
+**Run domain probes through Vitest with a scratch config.** Plain `node --experimental-strip-types` can't import `packages/domain/src/index.ts` when it uses extensionless relative imports.
+
+**Check fast-check generator distributions with `fc.sample`.** In `fc.option()`, the probability of generating the nil value is `1 / freq`. With `freq: 5`, expect about 20% nil and 80% values from the supplied generator.
