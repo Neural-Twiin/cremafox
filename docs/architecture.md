@@ -43,9 +43,15 @@ The last column is the point: a topic label gives an agent no reason to open a d
 
 | Path / Module | Responsibility | Allowed Dependencies | Read this first, because |
 | --- | --- | --- | --- |
-| `packages/domain/` | Entities, validation, unit parsing, suggestion engine, favourite rules | None outside the language standard library | Importing I/O or the clock here makes suggestions non-deterministic and the property tests meaningless; a rule change without updating §3's table silently changes what every person is told. |
+| `packages/domain/` | Entities, validation, unit parsing, suggestion engine, favourite rules | ECMAScript built-ins only; no Node or DOM APIs; tests may import `vitest` and `fast-check` | Importing I/O or the clock here makes suggestions non-deterministic and the property tests meaningless; a rule change without updating §3's table silently changes what every person is told. |
 | `apps/server/` | HTTP API, household session, persistence, migrations, operator CLI, (M2) provider adapters | `packages/domain`, DB driver, HTTP framework | A route added without the session guard exposes a household's data; skipping the mount check, the pre-upgrade backup or the single migration transaction can leave a half-upgraded DB with no copy to go back to on a self-hosted box. |
-| `apps/web/` | PWA UI, i18n, forms | `packages/domain`, UI libraries | A hard-coded string breaks French users; re-implementing a rule here instead of importing it makes the screen disagree with the server. |
+| `apps/web/` | PWA UI, i18n, forms | `packages/domain`, UI libraries | A hard-coded string breaks French users; re-implementing a rule here instead of importing it makes the screen disagree with the server. Runtime imports must appear in `dependencies` or the production licence check misses code bundled for browsers. |
+| `apps/web/src/i18n/locales/` | English and formal French messages | ICU JSON | Adding a key to one locale fails CI. Reviewers must catch concatenation around translations and require one ICU message with arguments (Constitution §5.1). |
+| `tools/checks/` | Locale, manifest and dependency checks | Node, ICU parser, semver, SPDX parser, pnpm | ASCII word boundaries misread accented words. A global exception can let informal French ship. The offline GPL fixture proves the `--prod` check sees forbidden dependencies. Allowing production `link:` would hide them from pnpm's report. |
+| `Dockerfile` | Build and package the server and static web bundle | Digest-pinned Node image | A declared or inherited `VOLUME` silently gives unmounted containers anonymous storage that can disappear on removal. The image test checks both. |
+| `.github/workflows/` | Run checks on pushes and PRs | SHA-pinned actions | Stopping at the first error hides other seeded failures. Unpinned actions or `pull_request_target` can expose the repository to untrusted code. |
+| `tests/container/` | Verify image configuration and runtime | Vitest, Docker CLI | Testing only a local server misses inherited volumes and broken signal handling as PID 1. |
+| `e2e/` | Check both locales against the running image | Playwright, axe | The dev server can serve a working page even when the image lacks the compiled JavaScript. |
 | `docs/` & `.specify/` | Living specs, ADRs, Constitution | Referenced by all agents | Editing a rule here changes what every later review blocks on. |
 
 ## 3. Key Invariants & Contracts
@@ -169,7 +175,7 @@ The server returns `{error: {code, messageKey, details}}`. It sends keys, and th
 | Environment variable | Contract |
 | --- | --- |
 | `DATA_DIR` | Required local volume for the database and backups. |
-| `PORT` | Optional HTTP listening port. |
+| `PORT` | Optional HTTP listening port, default `3000`. |
 | `SESSION_SECRET` | Required server secret for household sessions. Never log it. |
 | `CREMA_DEV_ALLOW_UNMOUNTED_DATA` | Development only. See the mount check below. |
 | `VISION_PROVIDER` and the provider key | Optional from M2, configured together on the server. Keep the key out of logs and the client. |

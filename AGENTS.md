@@ -55,4 +55,22 @@ See the [Constitution](.specify/memory/constitution.md) for the checks behind th
 
 ## 4. Commands
 
-Filled in by M1-02: install, lint, typecheck, unit, e2e, build, container tests.
+Run these commands from the repository root. Use Node 22 (the exact version in `.nvmrc`) and pnpm pinned by `packageManager` in `package.json` (`corepack enable` on Node 22). Container and browser tests need Docker and a running daemon. Browser tests also need Chromium.
+
+| Command | What it does | Run it when |
+| --- | --- | --- |
+| `pnpm install --frozen-lockfile` | Install the locked workspace | On a fresh checkout or after pulling lockfile changes |
+| `pnpm lint` | Check imports, domain purity, JSX translations and test locations | After code changes |
+| `pnpm typecheck` | Check all four packages, tests and browser/container tooling without emitting files | After TypeScript changes |
+| `pnpm test` | Run Vitest, including negative fixtures in `tools/checks/test/` | After changing behaviour or checks |
+| `pnpm i18n:check` | Compare keys, ICU arguments, formal French and reviewed exceptions | When editing translations |
+| `pnpm manifests:check` | Check Apache-2.0 fields and production dependency specifiers | When editing any manifest |
+| `pnpm licenses:check` | Check production licences and owner approvals | After installing dependency changes |
+| `pnpm build` | Build the server and web bundles in their `dist/` directories | Before testing production bundles |
+| `pnpm check` | Run all seven checks above, from lint through build | Before every push |
+| `docker build -t crema-fox:dev .` | Build the runtime image | Before container and browser tests |
+| `CREMA_IMAGE=crema-fox:dev pnpm test:container` | Inspect the image, test ports, health, assets and shutdown | After building the image |
+| `pnpm test:e2e:install` | Install Playwright Chromium | Before first use and after Playwright upgrades. On Linux with missing system libraries use `pnpm exec playwright install --with-deps chromium` with root access |
+| `docker run -d --rm -p 127.0.0.1:3000:3000 --name crema-qa crema-fox:dev` | Start a local container | Before browser tests |
+| `BASE_URL=http://127.0.0.1:3000 pnpm test:e2e` | Run Chromium and axe in English and French at 360×800 | Once `curl -fsS http://127.0.0.1:3000/healthz` succeeds |
+| `docker stop crema-qa` | Stop and remove the browser test container | After browser tests, including failures |
