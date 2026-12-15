@@ -11,7 +11,24 @@
     "language": "Langue",
     "ratio": "Ratio cible (dose : tasse)",
     "timeFrom": "De (s)",
-    "timeTo": "À (s)"
+    "timeTo": "À (s)",
+    "addTitle": "Ajouter une personne",
+    "firstTitle": "Qui utilise cette machine ?",
+    "firstBody": "Commencez par vous. Chaque personne du foyer a son propre profil, sa langue et ses cibles de goût.",
+    "editTitle": "Mes réglages",
+    "ratioHint": "1:2 signifie que 18 g de café donnent 36 g en tasse.",
+    "time": "Durée cible",
+    "targetsHint": "Crema Fox utilise vos cibles pour proposer le prochain ajustement. Les valeurs par défaut conviennent à la plupart des espressos.",
+    "saveNew": "Ajouter",
+    "saved": "Réglages enregistrés",
+    "ratioPrefix": "1:",
+    "ratioDown": "Diminuer le ratio de {step, number}",
+    "ratioUp": "Augmenter le ratio de {step, number}",
+    "activateFailed": "{name} a été ajouté, mais Crema Fox n’a pas pu passer à ce profil. Réessayez.",
+    "createUnconfirmed": "Nous n’avons pas pu confirmer l’enregistrement. Vérifiez la liste.",
+    "checkListTitle": "Personnes de ce foyer",
+    "listUnavailable": "Crema Fox ne peut pas charger la liste pour l’instant. Réessayez.",
+    "reloadList": "Recharger la liste"
   },
   "grinder": {
     "name": "Nom",
@@ -66,6 +83,93 @@
     "decimals": "Utilisez au plus {max, plural, one {# décimale} other {# décimales}}.",
     "grinderMin": "Choisissez une mouture supérieure ou égale à {min, number}.",
     "grinderMax": "Choisissez une mouture inférieure ou égale à {max, number}.",
-    "grinderRange": "Choisissez une mouture de {min, number} à {max, number}."
+    "grinderRange": "Choisissez une mouture de {min, number} à {max, number}.",
+    "errorSummary": "{n, plural, one {Corrigez # champ pour enregistrer.} other {Corrigez # champs pour enregistrer.}}"
+  },
+  "nav": {
+    "brew": "Espresso",
+    "coffees": "Cafés",
+    "grinders": "Moulins"
+  },
+  "chip": {
+    "label": "Profil : {name}",
+    "menu": "Menu du profil"
+  },
+  "menu": {
+    "switch": "Changer de personne",
+    "settings": "Mes réglages",
+    "signout": "Se déconnecter"
+  },
+  "lang": {
+    "toggle.toFr": "Français",
+    "toggle.toEn": "English",
+    "badge.en": "EN",
+    "badge.fr": "FR"
+  },
+  "common": {
+    "back": "Retour",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "archive": "Archiver",
+    "unarchive": "Désarchiver",
+    "delete": "Supprimer",
+    "archivedBadge": "Archivé",
+    "optional": "facultatif",
+    "tryAgain": "Réessayer",
+    "reload": "Recharger",
+    "done": "Terminé",
+    "showArchived": "Afficher les archives",
+    "moreDetails": "Plus de détails"
+  },
+  "setup": {
+    "title": "Crema Fox n’est pas encore configuré",
+    "body": "La personne qui a installé Crema Fox doit lancer cette commande une fois, sur le serveur :",
+    "copy": "Copier la commande",
+    "copied": "Commande copiée",
+    "then": "Redémarrez ensuite le serveur, puis rechargez cette page.",
+    "why": "La configuration ne se fait pas depuis le navigateur, pour que personne d’autre ne puisse s’approprier votre foyer.",
+    "stillNotReady": "Toujours pas configuré. Si vous venez de lancer la commande, redémarrez d’abord le serveur.",
+    "copyFailed": "Copiez la commande manuellement sur cet appareil."
+  },
+  "signin": {
+    "title": "Connexion",
+    "username": "Nom d’utilisateur",
+    "password": "Mot de passe",
+    "showPassword": "Afficher",
+    "submit": "Se connecter",
+    "forgot": "Mot de passe oublié ? La personne qui a installé Crema Fox peut le réinitialiser avec crema reset-password."
+  },
+  "error": {
+    "invalid_credentials": "Ce nom d’utilisateur et ce mot de passe ne correspondent pas. Vérifiez-les et réessayez.",
+    "session_expired": "Vous avez été déconnecté. Reconnectez-vous pour continuer. Vos saisies sont conservées.",
+    "network": "Non enregistré : Crema Fox ne joint pas le serveur. Vos saisies sont conservées.",
+    "unexpected": "Une erreur s’est produite sur le serveur et rien n’a été enregistré. Réessayez ; si l’erreur persiste, consultez les journaux du serveur.",
+    "person_mismatch": "Un autre onglet a changé de personne, rien n’a donc été enregistré. Rechargez pour continuer.",
+    "selection_changed": "Quelqu’un a changé de personne sur cet appareil au même moment. Choisissez de nouveau.",
+    "session_unknown": "Crema Fox ne peut pas vérifier pour l’instant quel profil est sélectionné. Réessayez.",
+    "switch_unconfirmed": "Crema Fox n’a pas pu confirmer le passage au profil de {name}. Choisissez de nouveau.",
+    "person_not_found": "Ce profil n’existe plus. Choisissez-en un autre."
+  },
+  "picker": {
+    "title": "Qui prépare le café ?",
+    "add": "Ajouter une personne",
+    "household": "Foyer : {household}"
+  },
+  "home": {
+    "title": "Sacs ouverts"
+  },
+  "coffees": {
+    "title": "Cafés"
+  },
+  "grinders": {
+    "title": "Moulins"
+  },
+  "boot": {
+    "unreachable.title": "Impossible de joindre Crema Fox",
+    "unreachable.body": "Vérifiez que le serveur fonctionne et que cet appareil est sur le même réseau, puis réessayez."
+  },
+  "session": {
+    "continueAs": "Continuer en tant que {name}"
   }
 }

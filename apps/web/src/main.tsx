@@ -1,10 +1,9 @@
+import './styles.css'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
 import { App } from './App'
 import { initI18n } from './i18n'
+import { deviceLanguage } from './i18n/language'
 
-// shortcut: browser-language placeholder, replaced by the profile/pre-sign-in rule in M1-05
-const locale = navigator.languages[0]?.toLowerCase().startsWith('fr') ? 'fr' : 'en'
-const t = await initI18n(locale)
-document.documentElement.lang = locale
-document.title = t('app.name')
-createRoot(document.getElementById('root')!).render(<App />)
+await initI18n(deviceLanguage())
+createRoot(document.getElementById('root')!).render(<BrowserRouter><App /></BrowserRouter>)

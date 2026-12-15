@@ -55,7 +55,7 @@ See the [Constitution](.specify/memory/constitution.md) for the checks behind th
 
 ## 4. Commands
 
-Run these commands from the repository root. Use Node 22 (the exact version in `.nvmrc`) and pnpm pinned by `packageManager` in `package.json` (`corepack enable` on Node 22). Container and browser tests need Docker and a running daemon. The container suite supplies its own volumes and session secrets. Browser tests also need Chromium, a fresh named volume and a server with SESSION_SECRET. Run the commands below in one shell.
+Run these commands from the repository root. Use Node 22 (the exact version in `.nvmrc`) and pnpm pinned by `packageManager` in `package.json` (`corepack enable` on Node 22). Container and browser tests need Docker and a running daemon. The container suite supplies its own volumes and session secrets. Browser tests also need Chromium. Each test starts its own container with a fresh named volume, random session secret and Docker-assigned port, then removes the container and volume.
 
 | Command | What it does | Run it when |
 | --- | --- | --- |
@@ -73,8 +73,4 @@ Run these commands from the repository root. Use Node 22 (the exact version in `
 | `docker build -t crema-fox:dev .` | Build the runtime image | Before container and browser tests |
 | `CREMA_IMAGE=crema-fox:dev pnpm test:container` | Inspect the image, test ports, health, assets and shutdown | After building the image |
 | `pnpm test:e2e:install` | Install Playwright Chromium | Before first use and after Playwright upgrades. On Linux with missing system libraries use `pnpm exec playwright install --with-deps chromium` with root access |
-| `vol=$(docker volume create)` | Create a disposable local volume | Before browser setup |
-| `docker run --rm -it -v "$vol:/data" crema-fox:dev crema setup` | Create a test household | Once per fresh volume |
-| `docker run -d -p 127.0.0.1:3000:3000 --name crema-qa -v "$vol:/data" -e SESSION_SECRET="$(openssl rand -hex 32)" crema-fox:dev` | Start a local container | Before browser tests |
-| `BASE_URL=http://127.0.0.1:3000 pnpm test:e2e` | Run Chromium and axe in English and French at 360×800 | Once `curl -fsS http://127.0.0.1:3000/healthz` succeeds |
-| `docker stop crema-qa && docker rm crema-qa && docker volume rm "$vol"` | Remove the browser test container and its disposable volume | After browser tests, including failures |
+| `CREMA_IMAGE=crema-fox:dev pnpm test:e2e` | Run Chromium and axe in English and French at 360×800 | After building the image and installing Chromium |

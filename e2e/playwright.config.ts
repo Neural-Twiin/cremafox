@@ -1,12 +1,15 @@
 import { defineConfig } from '@playwright/test'
 
-if (!process.env.BASE_URL) throw new Error('Set BASE_URL to the running container URL')
+if (!process.env.CREMA_IMAGE) throw new Error('Set CREMA_IMAGE to the built image tag')
 
 export default defineConfig({
+  // Docker network changes in a sibling worker can interrupt Chromium requests.
+  workers: process.env.CI ? 1 : undefined,
+  retries: 0,
   testDir: '.',
   reporter: [['list'], ['html', { outputFolder: '../playwright-report', open: 'never' }]],
   use: {
-    baseURL: process.env.BASE_URL,
+    permissions: ['clipboard-read', 'clipboard-write'],
     browserName: 'chromium',
     viewport: { width: 360, height: 800 },
   },
