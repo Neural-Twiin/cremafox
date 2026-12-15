@@ -35,18 +35,51 @@
     "finerLegend": "Which way is finer?",
     "step": "Step size",
     "min": "Lowest setting",
-    "max": "Highest setting"
+    "max": "Highest setting",
+    "add": "Add a grinder",
+    "addTitle": "Add a grinder",
+    "editTitle": "Edit grinder",
+    "finerLower": "Lower numbers are finer",
+    "finerHigher": "Higher numbers are finer",
+    "finerHint": "Check the dial. If this is wrong, every grind suggestion goes the wrong way.",
+    "finerRequired": "Choose which way is finer.",
+    "stepHint": "How much one click or mark changes the setting. Use 1 for whole numbers, 0.5 for half steps.",
+    "boundsHint": "Leave empty if your grinder has no limit. Shots already logged keep their settings.",
+    "directionChangedHint": "Past suggestions keep the direction they were made with.",
+    "range": {
+      "both": "Settings {min} to {max}",
+      "min": "Settings from {min}",
+      "max": "Settings up to {max}",
+      "none": "No limits"
+    }
   },
   "coffee": {
     "roaster": "Roaster",
     "name": "Coffee name",
     "origin": "Origin",
     "process": "Process",
-    "roastLevel": "Roast level"
+    "roastLevel": "Roast level",
+    "duplicate": "You already have {roaster} {name}. Use it so your favourite carries over.",
+    "useExisting": "Use this coffee",
+    "unarchiveAndUse": "Unarchive and use",
+    "editTitle": "Edit coffee",
+    "label": "Coffee",
+    "fullName": "{roaster} {name}",
+    "bags": "Bags"
   },
   "bag": {
     "roastDate": "Roast date",
-    "openedDate": "Opened on"
+    "openedDate": "Opened on",
+    "pickTitle": "Which coffee?",
+    "search": "Search coffees",
+    "newCoffee": "New coffee",
+    "formTitle": "Open a bag",
+    "save": "Open bag",
+    "coffeeLocked": "Shots were logged from this bag, so its coffee can’t change. Open a new bag instead.",
+    "editTitle": "Edit bag",
+    "coffeeGone": "{name} was deleted meanwhile. Choose another coffee or add it again; your dates are kept.",
+    "duplicateGone": "The matching coffee was renamed meanwhile. Check the details, then tap Open bag again.",
+    "label": "Bag"
   },
   "shot": {
     "grind": "Grind setting",
@@ -84,7 +117,8 @@
     "grinderMin": "Choose a grind setting of {min, number} or higher.",
     "grinderMax": "Choose a grind setting of {max, number} or lower.",
     "grinderRange": "Choose a grind setting from {min, number} to {max, number}.",
-    "errorSummary": "{n, plural, one {Fix # field to save.} other {Fix # fields to save.}}"
+    "errorSummary": "{n, plural, one {Fix # field to save.} other {Fix # fields to save.}}",
+    "coffee": "Choose a coffee."
   },
   "nav": {
     "brew": "Brew",
@@ -120,7 +154,8 @@
     "reload": "Reload",
     "done": "Done",
     "showArchived": "Show archived",
-    "moreDetails": "More details"
+    "moreDetails": "More details",
+    "close": "Close"
   },
   "setup": {
     "title": "Crema Fox isn’t set up yet",
@@ -149,7 +184,27 @@
     "selection_changed": "Someone switched person on this device at the same time. Choose again.",
     "session_unknown": "Crema Fox can’t check who is selected right now. Try again.",
     "switch_unconfirmed": "Crema Fox couldn’t confirm the switch to {name}. Choose again.",
-    "person_not_found": "This profile no longer exists. Choose another."
+    "person_not_found": "This profile no longer exists. Choose another.",
+    "in_use": {
+      "title": "{name} is in use",
+      "grinder": "Shots were logged with this grinder, so deleting it would break their history. Archive it instead: it leaves the lists but stays in past shots.",
+      "bag": "Shots were logged from this bag, so deleting it would break their history. Archive it instead: it leaves the lists but stays in past shots.",
+      "coffee": "This coffee has bags, including archived ones, so it can’t be deleted. Archive it instead: it leaves the lists and your favourite stays.",
+      "archive": "Archive instead",
+      "alreadyArchived": "It’s already archived, so it stays out of the lists. It can’t be deleted while it’s in use."
+    },
+    "stale_version": {
+      "title": "Someone else changed this",
+      "body": "{name} was saved on another device after you opened it. Reload to see the latest version, then make your change again.",
+      "yourEdits": "Your unsaved edits",
+      "action": "{name} was changed on another device. It has been reloaded; do it again if you still want to."
+    },
+    "bag_has_shots": "Shots were logged from this bag, so its coffee can’t change.",
+    "coffee_exists": "Another coffee is already called {roaster} {name}. Change the name, or keep using that coffee.",
+    "coffee_archived": "{name} was archived meanwhile. Choose another coffee, or unarchive it first.",
+    "idempotency_key_retired": "Crema Fox didn’t save this. Check the details and save again.",
+    "coffee_gone": "{name} was deleted meanwhile. Choose another coffee.",
+    "coffee_changed": "This coffee is now called {name}. Check it’s the one you want, then try again."
   },
   "picker": {
     "title": "Who’s brewing?",
@@ -157,10 +212,16 @@
     "household": "Household: {household}"
   },
   "home": {
-    "title": "Open bags"
+    "title": "Open bags",
+    "openBag": "Open a new bag",
+    "emptyTitle": "Let’s pull your first shot",
+    "stepGrinder": "1. Add your grinder",
+    "stepBag": "2. Open a bag of coffee",
+    "stepShot": "3. Log and rate a shot"
   },
   "coffees": {
-    "title": "Coffees"
+    "title": "Coffees",
+    "bags": "{n, plural, =0 {No open bags} one {# open bag} other {# open bags}}"
   },
   "grinders": {
     "title": "Grinders"
@@ -171,5 +232,45 @@
   },
   "session": {
     "continueAs": "Continue as {name}"
+  },
+  "sugg": {
+    "unarchiveCoffee": "Unarchive this coffee"
+  },
+  "reason": {
+    "coffee_archived": "This coffee has been archived, so unarchive it to use this bag again."
+  },
+  "bagDetail": {
+    "opened": "Opened {date}",
+    "roasted": "Roasted {date}"
+  },
+  "archive": {
+    "done": "{name} archived",
+    "undo": "Undo",
+    "coffeeNote": "Its bags leave the pickers too. Your favourite and history stay."
+  },
+  "unarchive": {
+    "done": "{name} is back in the lists",
+    "bagHidden": "{name} is unarchived, but stays out of the lists while its coffee is archived."
+  },
+  "delete": {
+    "confirmTitle": "Delete {name}?",
+    "confirmBody": "This can’t be undone.",
+    "done": "{name} deleted"
+  },
+  "edit": {
+    "saved": "{name} saved"
+  },
+  "create": {
+    "deletedSince": "This was saved, but someone has deleted it since. Save again to add it anew.",
+    "unconfirmed": "Crema Fox couldn’t confirm this was saved. Try again: it won’t be added twice."
+  },
+  "notice": {
+    "deletedMeanwhile": "{name} was deleted on another device."
+  },
+  "equipment": {
+    "missing": "This record no longer exists.",
+    "notifications": "Notifications",
+    "actions": "Actions available.",
+    "loadFailed": "Couldn’t load these records. Try again."
   }
 }

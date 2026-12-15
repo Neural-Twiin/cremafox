@@ -1,0 +1,186 @@
+import { expect, type Page } from '@playwright/test'
+import { click, copy, input, seed, submit, test } from './fixtures'
+import { checkScreen } from './support/checks'
+import { api, lost, mill, names, newCoffee, setup, toast, v1 } from './support/seed'
+
+test('AC12 checklist, validation, comma decimals, no-op edits and undated roast', async ({ page, instance }) => {
+  const { home, grinder, common, bag } = copy()
+  await seed(page, instance)
+  await page.goto('/')
+  await expect(page.getByText(home.emptyTitle)).toBeVisible()
+  await expect(page.locator('ol li')).toHaveCount(3)
+  await page.locator('ol .primary', { hasText: home.stepGrinder }).click()
+  await input(page, 'name').fill(mill.name)
+  await submit(page)
+  await expect(page.getByRole('alert')).toContainText('1')
+  await expect(page.getByText(grinder.finerRequired)).toBeVisible()
+  await expect(page.locator('[value=lower]')).toBeFocused()
+  await checkScreen(page, 'S9-direction-error')
+  await page.locator('[value=lower]').check()
+  await input(page, 'maxSetting').fill('-1')
+  await submit(page)
+  await expect(input(page, 'maxSetting')).toBeFocused()
+  await expect(page.locator('.error')).toContainText(copy().valid.bound.split('{')[0]!)
+  await click(page, common.back)
+  expect(await api(page, 'grinders')).toEqual([])
+  await page.goto('/grinders')
+  await page.getByText(grinder.add).click()
+  await input(page, 'name').fill(mill.name)
+  await page.locator('[value=lower]').check()
+  await input(page, 'stepSize').fill(test.info().project.name === 'fr' ? '0,5' : '0.5')
+  await input(page, 'maxSetting').fill('40')
+  await submit(page)
+  await toast(page, copy().edit.saved, mill.name)
+  await expect(page.getByText(grinder.range.max.replace('{max}', '40'))).toBeVisible()
+  expect(await api(page, 'grinders')).toEqual([expect.objectContaining({ ...mill, stepSize: 0.5 })])
+  let patches = 0
+  page.on('request', r => { if (r.method() === 'PATCH') patches++ })
+  for (const revert of [false, true]) {
+    await page.getByText(mill.name, { exact: true }).click()
+    if (revert) {
+      await input(page, 'name').fill('ABC')
+      await input(page, 'name').fill(mill.name)
+    }
+    await submit(page)
+    await expect(page.getByText(grinder.add)).toBeVisible()
+    await expect(page.locator('.toast')).toHaveCount(0)
+    expect(patches).toBe(0)
+  }
+  await page.locator('nav a').first().click()
+  await expect(page.locator('ol .complete')).toContainText(home.stepGrinder)
+  await page.locator('ol .primary', { hasText: home.stepBag }).click()
+  await click(page, bag.newCoffee)
+  await input(page, 'roaster').fill(names.roaster)
+  await input(page, 'name').fill(names.name)
+  const today = await page.evaluate(() => new Date().toLocaleDateString('sv-SE'))
+  await expect(input(page, 'openedDate')).toHaveValue(today)
+  await submit(page)
+  await expect(page.locator('h1')).toHaveText(names.name)
+  await expect(page.locator('li')).toContainText(copy().bagDetail.opened.split('{')[0]!)
+  await expect(page.locator('li')).not.toContainText(copy().bagDetail.roasted.split('{')[0]!)
+  expect(await api(page, 'bags')).toEqual([expect.objectContaining({ roastDate: null, openedDate: today })])
+  await page.locator('nav a').first().click()
+  await expect(page.locator('ol .complete')).toHaveCount(2)
+})
+
+test('AC12a lost creation response reuses one frozen submission', async ({ page, instance }) => {
+  const retry = await lost(page, instance)
+  await checkScreen(page, 'S9-unconfirmed')
+  await retry()
+})
+
+test('AC13 duplicate guard including an archived accent match', async ({ page, instance }) => {
+  await seed(page, instance)
+  const { coffeeId } = await api(page, 'bags', { newCoffee: { name: 'Décaféiné', roaster: 'Café Saint-Henri' } })
+  for (const archived of [false, true]) {
+    if (archived) await api(page, 'coffees/' + coffeeId + '/archive', v1)
+    await newCoffee(page, { name: 'DECAFEINE', roaster: 'cafe saint-henri' })
+    await expect(page.locator('.duplicate')).toContainText('Décaféiné')
+    await checkScreen(page, archived ? 'S5-archived-duplicate' : 'S5-duplicate')
+    await click(page, archived ? copy().coffee.unarchiveAndUse : copy().coffee.useExisting)
+    await submit(page)
+    await expect(page.locator('h1')).toHaveText('Décaféiné')
+    expect((await api(page, 'coffees/' + coffeeId)).bags).toHaveLength(archived ? 3 : 2)
+  }
+})
+
+test('AC14 archive survives reload, Undo restores and search finds hidden coffee', async ({ page, instance }) => {
+  const { g, c } = await setup(page, instance)
+  const { common, archive, unarchive } = copy()
+  await page.goto('/' + g + '/edit')
+  await click(page, common.archive)
+  await toast(page, archive.done, mill.name)
+  await checkScreen(page, 'S9-archive-toast')
+  await page.reload()
+  await expect(page.locator('h1')).toHaveText(copy().grinders.title)
+  await expect(page.locator('li')).toHaveCount(0)
+  await click(page, common.showArchived)
+  await expect(page.locator('li')).toContainText(common.archivedBadge)
+  await click(page, common.unarchive)
+  await toast(page, unarchive.done, mill.name)
+  await page.goto('/' + c)
+  await click(page, common.archive)
+  await click(page, archive.undo)
+  await toast(page, unarchive.done, names.name)
+  await click(page, common.archive)
+  await toast(page, archive.done, names.name)
+  await page.goto('/bags/new')
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  await expect(page.locator('li')).toHaveCount(0)
+  await page.getByRole('searchbox').fill('ken')
+  await expect(page.getByText(copy().coffee.unarchiveAndUse)).toBeVisible()
+  await checkScreen(page, 'S5-search-archived')
+})
+
+test('AC15 both archived, restore either first', async ({ page, instance }) => {
+  const { b, c } = await setup(page, instance)
+  const { common, unarchive, sugg, reason } = copy()
+  for (const bagFirst of [true, false]) {
+    for (const path of [b, c]) await api(page, path + '/archive', { expectedVersion: (await api(page, path)).version })
+    await page.goto('/' + b + '/edit')
+    await expect(page.getByText(common.archivedBadge, { exact: true })).toBeVisible()
+    await expect(page.getByText(reason.coffee_archived)).toBeVisible()
+    await checkScreen(page, bagFirst ? 'S6-both-archived' : 'S6-coffee-first')
+    await click(page, bagFirst ? common.unarchive : sugg.unarchiveCoffee)
+    await toast(page, bagFirst ? unarchive.bagHidden : unarchive.done, names.name)
+    expect(await api(page, 'bags?active=1')).toEqual([])
+    if (bagFirst) {
+      await page.goto('/')
+      await expect(page.locator('ol .primary')).toContainText(copy().home.stepBag)
+      await page.goto('/' + b + '/edit')
+    } else await expect(page.getByText(common.archivedBadge, { exact: true })).toBeVisible()
+    await click(page, bagFirst ? sugg.unarchiveCoffee : common.unarchive)
+    await toast(page, unarchive.done, names.name)
+    await expect(page.getByText(reason.coffee_archived)).toHaveCount(0)
+    expect(await api(page, 'bags?active=1')).toHaveLength(1)
+    await page.goto('/')
+    await expect(page.locator('ol .complete')).toHaveCount(2)
+  }
+})
+
+async function confirm(page: Page) {
+  const { common } = copy()
+  await click(page, common.delete)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText(common.cancel)).toBeFocused()
+  await dialog.getByText(common.delete, { exact: true }).click()
+  return dialog
+}
+
+test('AC16 used grinder, locked bag, archive instead and archived refusal', async ({ page, instance }) => {
+  const { g, b, c } = await setup(page, instance, true)
+  const { common, error, bag } = copy()
+  for (const [path, reason] of [[g, error.in_use.grinder], [b, error.in_use.bag], [c, error.in_use.coffee]] as const) {
+    await page.goto('/' + path + '/edit')
+    if (path === b) {
+      await expect(page.getByText(bag.coffeeLocked)).toBeVisible()
+      await expect(page.locator('select')).toHaveCount(0)
+      await checkScreen(page, 'S6-locked')
+    }
+    await expect(await confirm(page)).toContainText(reason)
+  }
+  await checkScreen(page, 'in-use-dialog')
+  await click(page, error.in_use.archive)
+  await toast(page, copy().archive.done, names.name)
+  await expect(page.locator('li')).toHaveCount(0)
+  const before = await api(page, c)
+  expect(before.archivedAt).toBeTruthy()
+  await page.goto('/' + c + '/edit')
+  const dialog = await confirm(page)
+  await expect(dialog).toContainText(error.in_use.alreadyArchived)
+  await expect(dialog.getByRole('button')).toHaveAccessibleName(common.close)
+  await checkScreen(page, 'already-archived-dialog')
+  await click(page, common.close)
+  await expect(page.locator('.toast')).toHaveCount(0)
+  expect(await api(page, c)).toEqual(before)
+})
+
+test('AC16 unused grinder disappears after deletion and reload', async ({ page, instance }) => {
+  const { g } = await setup(page, instance)
+  await page.goto('/' + g + '/edit')
+  await confirm(page)
+  await toast(page, copy().delete.done, mill.name)
+  await page.reload()
+  await expect(page.locator('h1')).toHaveText(copy().grinders.title)
+  await expect(page.locator('li')).toHaveCount(0)
+})

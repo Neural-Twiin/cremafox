@@ -170,6 +170,10 @@ The update matches ID, household and version together. Both current and destinat
 
 ### Archiving
 
+- A bag is available only when both it and its coffee are active. Archiving or unarchiving one never writes the other. If both are archived, restore them in either order. Restoring the bag first leaves it hidden, and the toast explains why. S12 in M1-07 shows the coffee variant (`reason.coffee_archived`, **Unarchive this coffee**) first in this case.
+- Before deletion the server checks for any matching `shots.grinder_id`, `shots.bag_id` or `coffee_bags.coffee_id` under the same write lock, including archived references.
+- Creating or renaming a coffee cannot duplicate a household coffee, including an archived one. `coffeeIdentityKey` normalizes roaster and name separately with NFD, removes combining marks, lowercases, trims and collapses whitespace, then JSON-encodes the pair. The picker uses the same rule.
+
 - Grinder, Coffee and CoffeeBag can be archived (`archivedAt` set) and unarchived.
 - Archived records, and bags of an archived coffee, don't appear in pickers for new bags or new shots.
 - **A new shot needs an active grinder and an active bag** (of an active coffee). The API rejects others with 422 `archived_equipment`.
@@ -222,6 +226,46 @@ Only `GET /api/session` uses the header-free `sessionSummary` reader. Personal r
 | `GET /api/me` | Returns the full active person. |
 | `PATCH /api/me` | Returns the updated active person. Only `displayName`, `language`, `targetRatio`, `targetTimeMinS` and `targetTimeMaxS` are editable. The domain validates the merged record. |
 
+### Equipment and coffee API (M1-06)
+
+These shared routes use the session household without a person header. Responses omit the household ID and creation key. All three records include `id, createdAt, updatedAt, version, archivedAt`. Timestamps come from the server clock.
+
+| Record | Additional response fields |
+| --- | --- |
+| Grinder | `name, stepSize, finerIs, minSetting, maxSetting, hasShots` |
+| Coffee | `roaster, name, origin, process, roastLevel`. List items add `openBagCount` (unarchived bags). Detail adds `bags`, active first, then newest opening date (null last), then newest creation time. |
+| Bag | `coffeeId, roastDate, openedDate, hasShots` and `coffee: {id, roaster, name, archivedAt, version}` |
+
+Use `/api` as the prefix. In shared routes, `:type` stands for `grinders`, `coffees` or `bags`. A successful read or update returns 200.
+
+| Method and route | Request and response |
+| --- | --- |
+| `GET /:type` | All records. Add `?active=1` for available records only. |
+| `GET /:type/:id` | One record, even if archived. |
+| `POST /grinders` | `{name, finerIs, stepSize?, minSetting?, maxSetting?}` → 201 Grinder. |
+| `POST /bags` | Optional `roastDate, openedDate` plus either `coffeeId, expectedCoffee` or `newCoffee: {roaster, name, origin?, process?, roastLevel?}` → 201 Bag. A new coffee and its first bag commit together. |
+| `PATCH /grinders/:id` | `expectedVersion` and one or more grinder creation fields → Grinder. |
+| `PATCH /coffees/:id` | `expectedVersion` and one or more fields from `newCoffee` → Coffee. |
+| `PATCH /bags/:id` | `expectedVersion` and at least one of `coffeeId, roastDate, openedDate` → Bag. |
+| `POST /:type/:id/archive`, `POST /:type/:id/unarchive` | `{expectedVersion}` → record. Repeating the current state at the current version leaves the version unchanged. |
+| `DELETE /:type/:id` | `{expectedVersion}` → 204. |
+
+Send `expectedCoffee: {roaster, name}` exactly when sending `coffeeId`, using the names seen when choosing the coffee. Send JSON numbers and calendar dates (`YYYY-MM-DD`). Omitted optional fields start as null except for step size, which defaults to 1 and rejects null. On edit, omission preserves the field and null clears an optional field. Validators trim text and convert blank optional text to null.
+
+| Order | First applicable check |
+| --- | --- |
+| 1 | Session, content type, payload size and JSON object. |
+| 2 | Creates require `Idempotency-Key` matching `[A-Za-z0-9_-]{8,64}`. |
+| 3 | Creates take `BEGIN IMMEDIATE`, recheck the session and look up the key by household and scope. Resolve replays before validating the draft. |
+| 4 | Check allowed keys, types, positive safe integer version, nonempty edit, coffee selection shape and list filter. Invalid shapes return 422 with field issues. Other mutations now take the write lock and recheck the session. |
+| 5 | Read the URL record by household and ULID or return 404. |
+| 6 | Check version or return 409 with `currentVersion`. |
+| 7 | Validate merged fields in the domain. |
+| 8 | For an existing-coffee create or a move only, check target existence in the household, matching identity, then active state. Check the shot lock on a move, duplicate identity on coffee writes and references on delete. |
+| 9 | Insert, call `updateVersioned`, or delete by ID and version under the same lock. |
+
+A successful create records `created` and its record ID atomically. A refusal in steps 4–8 commits only a `refused` key with a null ID, preventing a delayed request from succeeding. M1 retains both outcomes indefinitely, even after deletion. A replay returns the current record (200), 410 if deleted or 409 if refused. After an uncertain response the form freezes and retries the identical snapshot and key, including across reauthentication. Leaving or reloading the form discards that in-memory key. A definitive refusal starts a new attempt.
+
 ### API errors and configuration
 
 After checking the session, unsafe methods require an `application/json` object up to 16 KiB. This content type requirement, the same-site cookie and the absence of CORS permissions guard against cross-site requests. Unknown API paths with a session return JSON 404. The error shape is `{error: {code, messageKey, details}}`. The client translates `error.<code>` in the person’s language. Empty details are `{}`.
@@ -243,6 +287,14 @@ After checking the session, unsafe methods require an `application/json` object 
 | `selection_changed` | 409 | Stale choice. Details give `activePersonId` and `selectionRevision` |
 | `stale_version` | 409 | Shared record changed. See `details.currentVersion` |
 | `not_found` | 404 | Unknown API route or record |
+| `in_use` | 409 | Delete would break a reference |
+| `bag_has_shots` | 422 | A used bag cannot move to another coffee |
+| `coffee_exists` | 409 | Matching coffee. Details give `coffeeId, archived` |
+| `coffee_archived` | 422 | Target coffee archived. Details give `coffeeId` |
+| `coffee_gone` | 422 | Target coffee unavailable in this household. Details give `coffeeId` |
+| `coffee_changed` | 409 | Target identity changed. Details give `coffeeId` |
+| `created_then_deleted` | 410 | The original submission succeeded and its record was subsequently deleted |
+| `idempotency_key_retired` | 409 | Earlier refusal retired this key |
 | `internal` | 500 | Unexpected failure logged without request bodies or secrets |
 
 | Environment variable | Contract |
@@ -286,6 +338,8 @@ Operator prompts and diagnostics print the code in English and French. Exit code
 Use a trimmed username of 1–64 code points without control characters. Passwords have 12–1024 code points and are stored as salted scrypt hashes. Both commands hide password input on a terminal. With `--password-stdin` they strip one final LF or CRLF, preserve spaces and reject empty or multiline input.
 
 ### Migrations
+
+Schema 2 adds `creation_keys` for grinder and bag submissions. Existing records stay unchanged. The new table starts empty.
 
 Keep contiguous SQL files starting at `apps/server/migrations/0001_initial.sql` in `NNNN_lower_snake.sql` format. The build replaces `dist/migrations/` each time. `pnpm migrations:check` rejects transaction statements, `PRAGMA`, `VACUUM`, `ATTACH` and `DETACH`.
 

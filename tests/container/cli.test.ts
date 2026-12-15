@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { auth, runContainer, serving, setup, success, tag, volume } from './helpers/docker'
 
@@ -17,7 +18,7 @@ test('AC11 empty volume stays empty before setup', async () => {
 })
 
 test('AC16 AC26 image version, data owner and setup refusal with unchanged checksum', () => {
-  expect(success(runContainer(['--rm',tag,'crema','--version']))).toBe('crema-fox 0.1.0 schema 1')
+  expect(success(runContainer(['--rm',tag,'crema','--version']))).toBe('crema-fox 0.1.0 schema ' + readdirSync('apps/server/migrations').length)
   expect(success(runContainer(['--rm',tag,'stat','-c','%U','/data']))).toBe('node')
   const name = volume()
   const hash = () => success(runContainer(['--rm','-v',name + ':/data',tag,'sha256sum','/data/crema.sqlite']))

@@ -19,6 +19,7 @@ test('AC19 X11 every API handler in both modes requires a live session except PO
   for (const { app, request } of [ready, empty]) {
     const routes = new Set(app.routes.filter(r => r.method !== 'ALL' && r.path.startsWith('/api'))
       .map(r => r.method + ' ' + r.path))
+    expect(routes.size).toBe(28)
     for (const expected of ['POST /api/auth/login','POST /api/auth/logout','GET /api/session',
       'POST /api/session/person','GET /api/people','POST /api/people','GET /api/me','PATCH /api/me']) {
       expect(routes.has(expected)).toBe(true)
