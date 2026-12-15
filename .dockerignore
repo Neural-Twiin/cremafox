@@ -6,3 +6,4 @@
 **/playwright-report
 **/test-results
 tools/checks/fixtures
+apps/server/test-build

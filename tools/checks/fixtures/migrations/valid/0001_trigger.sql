@@ -1,0 +1,8 @@
+-- VACUUM
+CREATE TABLE example(begin_at TEXT, "END" TEXT);
+INSERT INTO example VALUES ('PRAGMA', 'x'';commit;');
+/* BEGIN */
+CREATE TEMP TRIGGER update_time AFTER UPDATE ON example BEGIN
+  SELECT CASE WHEN 1 THEN 0 END;
+  SELECT 'END;';
+END;

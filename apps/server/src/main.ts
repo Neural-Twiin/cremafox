@@ -1,20 +1,26 @@
+import { resolve } from 'node:path'
 import { serve } from '@hono/node-server'
-import { app } from './app'
+import { createApp } from './app'
+import { loadConfig } from './config'
+import { report } from './i18n'
+import { readMigrations } from './persistence/migrations'
+import { startup } from './persistence/startup'
+import { runStorageChecks } from './storage/checks'
 
-const port = Number(process.env.PORT ?? 3000)
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error('PORT must be an integer between 1 and 65535')
+try {
+  const dir = runStorageChecks()
+  const { port, secret } = loadConfig(process.env)
+  const db = startup(dir, readMigrations())
+  const app = createApp({ db, secret, staticRoot: resolve(import.meta.dirname, '../../web') })
+  const server = serve({ fetch: app.fetch, hostname: '0.0.0.0', port })
+  function finish(error?: Error) {
+    db?.$client.close()
+    if (error) report(error, 'server.failed')
+  }
+  server.once('error', finish)
+  const stop = () => server.close(finish)
+  process.once('SIGTERM', stop)
+  process.once('SIGINT', stop)
+} catch (error) {
+  report(error, 'server.failed')
 }
-
-const server = serve({ fetch: app.fetch, hostname: '0.0.0.0', port })
-function stop() {
-  server.close(error => {
-    if (error) {
-      console.error(error)
-      process.exitCode = 1
-    }
-  })
-}
-
-process.once('SIGTERM', stop)
-process.once('SIGINT', stop)

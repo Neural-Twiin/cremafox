@@ -1,3 +1,4 @@
+import manifest from "./apps/server/package.json" with { type: "json" }
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
@@ -13,6 +14,7 @@ export default defineConfig({
       },
     },
     projects: ['packages/domain', 'apps/server', 'apps/web', 'tools/checks'].map(path => ({
+      define: { __CREMA_APP_VERSION__: JSON.stringify(manifest.version) },
       test: {
         name: path === 'packages/domain' ? 'domain' : path,
         include: [`${path}/test/**/*.test.{ts,tsx}`],

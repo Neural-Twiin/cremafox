@@ -57,3 +57,10 @@ test.each(['words', 'arg-name', 'allowed'])('accepts %s', fixture => {
   const { status, stderr } = run(fixture)
   expect(status, stderr).toBe(0)
 })
+
+test('AC18 reports the second catalogue directory, locale and missing key', () => {
+  const { status, stderr } = spawnSync(process.execPath, ['tools/checks/src/i18n-check.ts',
+    'apps/web/src/i18n', 'tools/checks/fixtures/server-i18n'], { encoding: 'utf8' })
+  expect(status).toBe(1)
+  expect(stderr).toContain('server-i18n fr setup.ready: missing key')
+})

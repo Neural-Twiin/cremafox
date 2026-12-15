@@ -1,5 +1,6 @@
 {
   "name": "@crema/server",
+  "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -11,10 +12,16 @@
     "dist"
   ],
   "dependencies": {
+    "@crema/domain": "workspace:*",
     "@hono/node-server": "2.1.11",
-    "hono": "5.0.2"
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "1.0.0-rc.5",
+    "hono": "5.0.2",
+    "intl-messageformat": "12.2.1",
+    "ulid": "3.0.2"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
     "esbuild": "0.28.2"
   }
 }
