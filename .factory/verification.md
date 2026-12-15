@@ -15,3 +15,13 @@ Use these steps to capture the Crema Fox app shell in English and French.
 **Run domain probes through Vitest with a scratch config.** Plain `node --experimental-strip-types` can't import `packages/domain/src/index.ts` when it uses extensionless relative imports.
 
 **Check fast-check generator distributions with `fc.sample`.** In `fc.option()`, the probability of generating the nil value is `1 / freq`. With `freq: 5`, expect about 20% nil and 80% values from the supplied generator.
+
+# Workspace checks
+
+**Run `pnpm check` with the default `TMPDIR`.** If `TMPDIR` points inside the worktree, `license-check.test.ts` fails because the fixture sees the parent workspace even after `pnpm install --ignore-workspace`.
+
+# Setup and migrations
+
+**Interrupt `crema setup` just before it publishes `crema.sqlite`.** On Linux, run `strace -f -e trace=link,linkat -e inject=link,linkat:signal=KILL node apps/server/dist/cli.js setup ...` with your usual setup arguments. This kills setup at the hard link without test hooks.
+
+**Simulate a newer build with a copy of `apps/server/dist`.** Add the next numbered SQL migration files to the copy's `dist/migrations`. Symlink `apps/server/node_modules` into the copied `dist` so its ESM imports resolve.
