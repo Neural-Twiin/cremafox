@@ -1,13 +1,13 @@
 # CREMA-4 · M1 core flows (mobile, EN/FR) — design note
 
-**Task:** CREMA-4 (M1-D) · **Role:** Designer · **Status:** for owner review · **Date:** 2026-12-14
+**Task:** CREMA-4 (M1-D) · **Role:** Designer · **Status:** owner decisions D1–D4 final (all option A, CREMA-4 comment `01M9VMZKFGS2H6563ZT2NXGTP7`) · **Date:** 2026-12-14
 **Sources:** CREMA-1 accepted plan (comment `01M9VJC2KETGSSVK9ETWFGRVC4`, §B and §D), [`docs/PRD.md`](../PRD.md) §7–8, [`docs/architecture.md`](../architecture.md) §3, [Constitution](../../.specify/memory/constitution.md) §5–6, [ADR-0004](../adr/0004-household-identity-and-cli-setup.md).
 
 **Files in this design**
 
 | File | What it is |
 | --- | --- |
-| this note | Flows, screens, states, rules for builders, owner decisions |
+| this note | Flows, screens, states, rules for builders, the owner's decisions |
 | [`CREMA-4/copy.js`](CREMA-4/copy.js) | The copy deck: 242 strings, EN + FR, ICU format. Builders lift keys into the locale files. |
 | [`CREMA-4/copy.md`](CREMA-4/copy.md) | The same deck as a readable table (generated) |
 | [`CREMA-4/mockups.html`](CREMA-4/mockups.html) | Low-fidelity mockups of 29 screens/states. Open `?gallery=1` to see them all in both languages. |
@@ -18,15 +18,22 @@ The mockups are a design artefact, not product code. Their look (colours, type) 
 
 ---
 
-## 1. Decisions for the owner
+## 1. Owner decisions (final)
 
-Four choices change how the product behaves. Each has a recommendation; everything else in this note follows from the recommended option, and the note says where a different pick would change it.
+Four choices change how the product behaves. The owner chose **option A for all four** (recorded by the Lead on CREMA-4, comment `01M9VMZKFGS2H6563ZT2NXGTP7`). The rest of this note is built on those choices. The options that were not chosen stay in the tables below as a record of what was considered and why.
+
+| Decision | Chosen |
+| --- | --- |
+| D1 Rating input | A. Three tap rows + Save (4 taps) |
+| D2 Active profile | A. Remember the last profile on the device; the person's name is always in the top bar |
+| D3 Replacing a favourite | A. Confirm only when one already exists, comparing old and new |
+| D4 After Save shot | A. Go straight to First sip, with "Rate later" |
 
 ### D1 · How a shot is rated (R5, X17)
 
 | Option | How it works | For | Against |
 | --- | --- | --- | --- |
-| **A. Three tap rows + Save (recommended)** | Taste (5 choices), Strength (3), Overall (1–5) on one screen, nothing preselected, then **Save rating**. | Exactly the 4 taps X17 describes. Everything visible at once, so a mis-tap is fixed before saving. Re-rating shows the old answers in the same layout. Measured: fits 360×800 with about 250 px to spare in both languages. | One tap more than B. |
+| **A. Three tap rows + Save (chosen)** | Taste (5 choices), Strength (3), Overall (1–5) on one screen, nothing preselected, then **Save rating**. | Exactly the 4 taps X17 describes. Everything visible at once, so a mis-tap is fixed before saving. Re-rating shows the old answers in the same layout. Measured: fits 360×800 with about 250 px to spare in both languages. | One tap more than B. |
 | B. One question per screen, auto-advance | Tap taste → next screen → tap strength → tap overall → saved. | 3 taps, very large targets. | Saving on the last tap means a mis-tap is saved (needs Undo). Auto-submitting on a radio change goes against the forms guidance we follow. Three screens to go back through to fix an answer. |
 | C. Taste × strength grid | One 5×3 grid gives taste and strength in one tap, then overall, then Save. | 3 taps. | A two-dimensional grid is hard to read half-awake and hard for screen readers (one control, two values). Small cells at 360 px. |
 
@@ -34,7 +41,7 @@ Four choices change how the product behaves. Each has a recommendation; everythi
 
 | Option | How it works | For | Against |
 | --- | --- | --- | --- |
-| **A. Remember the last profile on this device (recommended)** | After the first pick, the app opens straight on that person. A chip with their initial and name sits in the top bar on every screen; tapping it offers **Switch person**. | Zero friction when each person uses their own phone, which is the common case. | On one shared tablet, someone can log a shot as the wrong person if they ignore the chip. |
+| **A. Remember the last profile on this device (chosen)** | After the first pick, the app opens straight on that person. A chip with their initial and name sits in the top bar on every screen; tapping it offers **Switch person**. | Zero friction when each person uses their own phone, which is the common case. | On one shared tablet, someone can log a shot as the wrong person if they ignore the chip. |
 | B. Ask "Who's brewing?" after 30 minutes idle | The picker appears when the app is reopened after a break. | Safer on a shared device. | One extra tap every morning for everyone, including people on their own phone. |
 
 Profiles have no passwords either way (ADR-0004).
@@ -43,14 +50,14 @@ Profiles have no passwords either way (ADR-0004).
 
 | Option | How it works | For | Against |
 | --- | --- | --- | --- |
-| **A. Confirm only when replacing (recommended)** | First favourite for a coffee: saved at once. If one exists: a dialog compares the current favourite with this shot; **Replace favourite** or Cancel. | "Favourite is sacred" (Constitution §5.3): a stray tap never replaces it. | One extra tap when replacing. |
+| **A. Confirm only when replacing (chosen)** | First favourite for a coffee: saved at once. If one exists: a dialog compares the current favourite with this shot; **Replace favourite** or Cancel. | "Favourite is sacred" (Constitution §5.3): a stray tap never replaces it. | One extra tap when replacing. |
 | B. Replace at once, toast with Undo | Toast "Saved as your favourite" with **Undo**. Undo promotes the previous favourite's shot again. | Fastest. | Undo is a second promotion, so the favourite history gains two extra entries. The toast disappears after a few seconds. |
 
 ### D4 · What happens after **Save shot** (R5)
 
 | Option | How it works | For | Against |
 | --- | --- | --- | --- |
-| **A. Go straight to First sip (recommended)** | Saving the shot opens the rating screen for it, with **Rate later**. | The phone is already in hand at the first sip; no navigation stands between the person and the 10-second rating. | Someone who logs before tasting sees the rating screen early; they tap Rate later. |
+| **A. Go straight to First sip (chosen)** | Saving the shot opens the rating screen for it, with **Rate later**. | The phone is already in hand at the first sip; no navigation stands between the person and the 10-second rating. | Someone who logs before tasting sees the rating screen early; they tap Rate later. |
 | B. Return to the bag | Saving goes back to the bag, where the shot shows **Rate**. | Calmer if people log long before tasting. | Adds a find-and-tap step at the moment R5 is timed. |
 
 ---
