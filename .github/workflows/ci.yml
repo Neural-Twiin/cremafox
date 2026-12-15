@@ -43,6 +43,13 @@ jobs:
         if: ${{ !cancelled() }}
       - run: docker build -t crema-fox:ci .
       - run: CREMA_IMAGE=crema-fox:ci pnpm test:container
+      - name: Drop the Microsoft apt source (not needed by Playwright)
+        run: |
+          files=$(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d || true)
+          if [ -n "$files" ]; then echo "$files" | xargs sudo rm -f; fi
+          if grep -rqs 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d; then
+            echo 'packages.microsoft.com is still configured' >&2; exit 1
+          fi
       - run: pnpm exec playwright install --with-deps chromium
       - name: Test both locales against the image
         id: smoke
