@@ -373,13 +373,27 @@ test('AC16.5 two devices create distinct Alex profiles', async ({ page, browser,
 })
 
 test('AC16.13 plain HTTP LAN sign-in and first creation without randomUUID', async ({ page, instance }) => {
-  const errors: string[] = []
-  page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.location().url + ' ' + message.text())
+  const sessionURL = instance.lanURL + '/api/session'
+  const errors: { url: string, text: string, beforeLogin: boolean }[] = []
+  const pageErrors: Error[] = []
+  let loginSent = false
+  page.on('request', request => {
+    if (request.method() === 'POST' && request.url() === instance.lanURL + '/api/auth/login') loginSent = true
   })
-  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') {
+      errors.push({ url: message.location().url, text: message.text(), beforeLogin: !loginSent })
+    }
+  })
+  page.on('pageerror', error => pageErrors.push(error))
+  const bootSession = page.waitForResponse(sessionURL)
   await page.goto(instance.lanURL)
   expect(await page.evaluate(() => [window.isSecureContext, typeof crypto.randomUUID])).toEqual([false, 'undefined'])
+  const anonymous = await bootSession
+  expect(loginSent).toBe(false)
+  expect(anonymous.request().method()).toBe('GET')
+  expect(anonymous.status()).toBe(401)
+  expect('cookie' in await anonymous.request().allHeaders()).toBe(false)
   await signIn(page, instance)
   await expect(page.getByRole('heading')).toHaveText(copy().person.firstTitle)
   await fillProfile(page, 'Alex')
@@ -389,7 +403,9 @@ test('AC16.13 plain HTTP LAN sign-in and first creation without randomUUID', asy
   expect(response.status()).toBe(201)
   expect(response.request().headers()['idempotency-key']).toMatch(/^[0-9a-f]{32}$/)
   await shell(page, 'Alex')
-  const session = await page.request.get(instance.lanURL + '/api/session')
+  const session = await page.request.get(sessionURL)
   expect((await session.json()).activePersonId).toBe((await response.json()).id)
-  expect(errors).toEqual([])
+  expect(loginSent).toBe(true)
+  expect(pageErrors).toEqual([])
+  expect(errors).toEqual([{ url: sessionURL, text: expect.stringContaining('401'), beforeLogin: true }])
 })
