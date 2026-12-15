@@ -63,6 +63,7 @@ Run these commands from the repository root. Use Node 22 (the exact version in `
 | `pnpm lint` | Check imports, domain purity, JSX translations and test locations | After code changes |
 | `pnpm typecheck` | Check all four packages, tests and browser/container tooling without emitting files | After TypeScript changes |
 | `pnpm test` | Run Vitest, including negative fixtures in `tools/checks/test/` | After changing behaviour or checks |
+| `pnpm test:coverage` | Run domain tests and require 100% statements, branches, functions and lines per suggestion file | Before pushing domain changes and in CI |
 | `pnpm i18n:check` | Compare keys, ICU arguments, formal French and reviewed exceptions | When editing translations |
 | `pnpm manifests:check` | Check Apache-2.0 fields and production dependency specifiers | When editing any manifest |
 | `pnpm licenses:check` | Check production licences and owner approvals | After installing dependency changes |

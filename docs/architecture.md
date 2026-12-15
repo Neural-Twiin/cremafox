@@ -43,7 +43,7 @@ The last column is the point: a topic label gives an agent no reason to open a d
 
 | Path / Module | Responsibility | Allowed Dependencies | Read this first, because |
 | --- | --- | --- | --- |
-| `packages/domain/` | Entities, validation, unit parsing, suggestion engine, favourite rules | ECMAScript built-ins only; no Node or DOM APIs; tests may import `vitest` and `fast-check` | Importing I/O or the clock here makes suggestions non-deterministic and the property tests meaningless; a rule change without updating §3's table silently changes what every person is told. |
+| `packages/domain/` | Entities, validation, unit parsing, suggestion engine, favourite rules | ECMAScript built-ins only; no Node or DOM APIs; tests may import `vitest` and `fast-check` | Importing I/O or the clock here makes suggestions non-deterministic and the property tests meaningless; floating-point division can misplace the 0.5 ratio boundary. A rule change without updating §3's table silently changes what every person is told. |
 | `apps/server/` | HTTP API, household session, persistence, migrations, operator CLI, (M2) provider adapters | `packages/domain`, DB driver, HTTP framework | A route added without the session guard exposes a household's data; skipping the mount check, the pre-upgrade backup or the single migration transaction can leave a half-upgraded DB with no copy to go back to on a self-hosted box. |
 | `apps/web/` | PWA UI, i18n, forms | `packages/domain`, UI libraries | A hard-coded string breaks French users; re-implementing a rule here instead of importing it makes the screen disagree with the server. Runtime imports must appear in `dependencies` or the production licence check misses code bundled for browsers. |
 | `apps/web/src/i18n/locales/` | English and formal French messages | ICU JSON | Adding a key to one locale fails CI. Reviewers must catch concatenation around translations and require one ICU message with arguments (Constitution §5.1). |
@@ -60,38 +60,46 @@ The last column is the point: a topic label gives an agent no reason to open a d
 
 This is the shared contract for M1-03 (domain) and M1-04 (schema). IDs are server-generated ULID strings. Every record has `createdAt`. Shared records also carry `updatedAt` and an integer `version`. Archivable records (Grinder, Coffee, CoffeeBag) carry a nullable `archivedAt`.
 
-| Entity | Owner | Required | Optional (nullable) | Defaults and ranges |
-| --- | --- | --- | --- | --- |
-| Household | — | `name` (1–60 chars) | — | Created only by `crema setup` |
-| Login | household | `username`, `passwordHash` | — | Exactly one per household in M1; argon2id or scrypt hash |
-| Person | household | `displayName` (1–40), `language` (`en` \| `fr`), `targetRatio`, `targetTimeMinS`, `targetTimeMaxS` | — | ratio 1:2.0, range 1.0–4.0; time 25–30 s, min 10–60, max min+1 to 90 |
-| Grinder | household (shared) | `name`, `stepSize`, `finerIs` (`lower` \| `higher`) | `minSetting`, `maxSetting`, `archivedAt` | `stepSize` > 0 (default 1). `finerIs` has **no default** (setup must ask). Each bound, when set, is ≥ 0. When both are set, min < max. So the allowed grind range is never empty. |
-| Coffee | household (shared) | `roaster`, `name` | `origin`, `process`, `roastLevel`, `archivedAt` | — |
-| CoffeeBag | household (shared) | `coffeeId` | `roastDate`, `openedDate`, `archivedAt` | `coffeeId` cannot change once the bag has shots (422 `bag_has_shots`) |
-| Shot | person, append-only | `personId`, `bagId`, `grinderId`, `grind`, `doseG`, `yieldG`, `timeS` | `note` (≤ 500) | dose 5–30 g; yield 5–120 g; time 5–120 s; grind ≥ 0 and within the grinder's bounds if set. Decimals accept `,` or `.`. |
-| Rating | person, through its shot | `shotId` (**unique**, foreign key to Shot), `taste` (−2..+2), `strength` (−1..+1), `overall` (1–5) | — | One per shot. Written together with its suggestion in one transaction (see "Rating and suggestion writes"). |
-| Suggestion | person, through its shot | `shotId` (**unique**, foreign key to Shot), `kind` (`adjust` \| `keep`), `reasonKey` | `variable` (`grind` \| `yield`), `from`, `to` | `variable/from/to` are present only when `kind` = `adjust`. Stored as computed; never recomputed after equipment edits. |
-| Favourite | person × coffee | `personId`, `coffeeId`, `shotId`, `activeFrom` | `replacedAt` | Only one active per person × coffee. `promoteFavourite(personId, shotId)` checks that `shot.personId` = `personId` and sets `coffeeId` from the shot's bag; callers never pass a coffee (X15). |
+Trim text before counting Unicode code points. Blank optional fields become `null`. Ranges include both endpoints unless marked otherwise. The decimals column gives the maximum fractional digits. Accept a decimal comma or point and reject excess digits without rounding. The owner approved these ranges and precision in CREMA-5 Q1 (`01M9VN4BQGSSC5BR9CYPKEZ40F`). Q2 (`01M9VNEXEBNJ51JS3DC6ANG8EA`) separately sets the 1000 ceiling on grind, step size and both bounds.
 
-### Suggestion engine (draft rule table, finalised with the owner in M1-03)
+| Entity | Owner | Required | Optional (nullable) | Defaults and ranges | Decimals |
+| --- | --- | --- | --- | --- | --- |
+| Household | — | `name` (1–60) | — | Created only by `crema setup` | — |
+| Login | household | `username`, `passwordHash` | — | One per household in M1, argon2id or scrypt hash | — |
+| Person | household | `displayName` (1–40), `language` (`en` \| `fr`), `targetRatio`, `targetTimeMinS`, `targetTimeMaxS` | — | Ratio 1.0–4.0 (default 2.0). Time 25–30 s by default, min 10–60, max min+1 to 90 | Ratio 1, times 0 |
+| Grinder | household (shared) | `name` (1–60), `stepSize`, `finerIs` (`lower` \| `higher`) | `minSetting`, `maxSetting`, `archivedAt` | 0 < step ≤ 1000 (default 1). Direction has **no default**. Each bound 0–1000, min < max when both set | Step and bounds 2 |
+| Coffee | household (shared) | `roaster`, `name` (each 1–60) | `origin`, `process`, `roastLevel` (each ≤ 60), `archivedAt` | — | — |
+| CoffeeBag | household (shared) | `coffeeId` | `roastDate`, `openedDate`, `archivedAt` | Real calendar dates `YYYY-MM-DD`, future dates allowed. `coffeeId` cannot change once the bag has shots (422 `bag_has_shots`) | — |
+| Shot | person, append-only | `personId`, `bagId`, `grinderId`, `grind`, `doseG`, `yieldG`, `timeS` | `note` (≤ 500) | Dose 5–30 g, yield 5–120 g, time 5–120 s, grind 0–1000. Validate current bounds on recording and flag violations on prefill. For history use row E | Grind 2, dose/yield/time 1 |
+| Rating | person, through its shot | `shotId` (unique, foreign key to Shot), `taste` (−2..+2), `strength` (−1..+1), `overall` (1–5) | — | One per shot. Written with its suggestion in one transaction | 0 |
+| Suggestion | person, through its shot | `shotId` (unique, foreign key to Shot), `kind` (`adjust` \| `keep`), `reasonKey` | `variable` (`grind` \| `yield`), `from`, `to` | Only adjustments have `variable/from/to`. The server adds `shotId` and `createdAt` to the decision. Equipment edits never recompute it | As for Shot |
+| Favourite | person × coffee | `personId`, `coffeeId`, `shotId`, `activeFrom` | `replacedAt` | One active per person × coffee. `promoteFavourite(personId, shotId)` derives the coffee from that person's rated shot via its bag (X15) | — |
 
-Rows are checked in order. For each candidate adjustment, the engine computes the new value and clamps it to the field's validation range (and the grinder's bounds for grind). If the clamped value equals the current value, the row is skipped and the next row is tried. The first row that yields a real change, or a `keep`, wins. That guarantees exactly one output and a valid next recipe.
+`checkRecipeCore` checks grind, dose and yield. A prefill carries only these values and the grinder ID. `checkStoredShot` also requires extraction time. `validateShotRecipe` checks a new shot against the current grinder and validates its optional note. Invalid stored values raise `DomainInvariantError` in the engine and prefill check. An equipment edit can trigger row E or a prefill warning without invalidating a stored shot.
 
-| # | Condition | Output |
-| --- | --- | --- |
-| 0 | Shot not rated | No suggestion (prompt to rate) |
-| E | The shot's equipment is no longer usable as logged: (a) the grinder is archived → `grinder_archived`; (b) the bag or its coffee is archived → `bag_archived`; (c) the grind is outside the grinder's **current** bounds → `grinder_out_of_range`. Checked in that order. | `keep` with that reason ("your grinder/bag changed; check it on your next shot"). No other row is checked. |
-| 1 | overall ≥ 4 and taste = 0 | `keep`, and highlight "make this my favourite" |
-| 2 | Ratio (yield ÷ dose) outside target ±0.5 | `yield` → dose × target ratio, rounded to 1 g |
-| 3 | taste < 0 and time < target min | `grind` one step finer |
-| 4 | taste > 0 and time > target max | `grind` one step coarser |
-| 5 | taste < 0 | `yield` +2 g |
-| 6 | taste > 0 | `yield` −2 g |
-| 7 | taste = 0 and strength < 0 | `yield` −2 g |
-| 8 | taste = 0 and strength > 0 | `yield` +2 g |
-| 9 | Otherwise, or every candidate in rows 2–8 was skipped | `keep`; if skipped because of limits, the reason says "limits reached, check your grinder or dose" |
+### Suggestion engine
 
-- Rows are checked in the order 0, E, 1, 2 … 9.
+The owner approved the table with the yield cap in CREMA-5 Q1 (option b). Read from top to bottom. The first keep or real adjustment wins. Clamp grind to the current bounds (default 0–1000) and yield to 5–120 g. A partial change counts. Skip any candidate that clamps back to its starting value and try the next matching row.
+
+| # | Condition | Output | `reasonKey` |
+| --- | --- | --- | --- |
+| 0 | Unrated | No suggestion (`null`), prompt to rate | — |
+| E(a) | Grinder archived | `keep` | `grinder_archived` |
+| E(b) | Bag or its coffee archived | `keep` | `bag_archived` |
+| E(c) | Grind outside current bounds | `keep` | `grinder_out_of_range` |
+| 1 | overall ≥ 4 and taste = 0 | `keep`, highlight the favourite action | `dialled_in` |
+| 2 | Yield ÷ dose differs from target by **more than** 0.5 | `yield` → dose × target ratio, nearest gram, half up | `ratio_off` |
+| 3 | taste < 0 and time < target min | `grind` one step finer | `sour_fast` |
+| 4 | taste > 0 and time > target max | `grind` one step coarser | `bitter_slow` |
+| 5 | taste < 0 | `yield` +2 g, capped at target ratio ± 0.5 | `sour` |
+| 6 | taste > 0 | `yield` −2 g, capped at target ratio ± 0.5 | `bitter` |
+| 7 | taste = 0 and strength < 0 | `yield` −2 g, capped at target ratio ± 0.5 | `weak` |
+| 8 | taste = 0 and strength > 0 | `yield` +2 g, capped at target ratio ± 0.5 | `strong` |
+| 9 | Every matching candidate was skipped | `keep`, check grinder or dose | `limits_reached` |
+| 9 | No candidate matched | `keep` | `balanced` |
+
+- Compare scaled integers before rounding. Exactly 0.5 from target is inside the band. Times equal to either target endpoint are in range.
+- For rows 5–8, multiply dose by each ratio edge and round inward to 0.1 g (lower up, upper down). Intersect with 5–120 g. At 18.5 g and target 2.0, the upper edge is 46.25 g, so a sour shot at 45 g can rise to 46.2 g.
 - "Finer" maps to the grinder's `finerIs`. One step uses the grinder's `stepSize`.
 - Dose is never adjusted in v1, because changing it alters everything else.
 - **Worked example, limits:**
@@ -100,14 +108,13 @@ Rows are checked in order. For each candidate adjustment, the engine computes th
   - Result: row 9, `keep` with the limits reason.
 - **Worked example, default target:** the same shot with the default target ratio 2.0 matches row 2 (ratio 1.0 is outside 2.0 ± 0.5). The result is `yield` 5 → 10 g.
 - Both examples are unit tests in M1-03.
-- The owner reviews this table in M1-03 (Q3).
 
 ### Favourite invariant
 
 - A favourite changes only through `promoteFavourite(personId, shotId)`.
-- The shot must belong to that person and must be **rated** (any rating); otherwise the result is 422 `shot_not_rated`. Rule 1 only highlights the action; it doesn't gate it.
+- The shot must belong to that person (`shot_not_owned`) and must be **rated** (any rating, otherwise 422 `shot_not_rated`). Rule 1 only highlights the action; it doesn't gate it.
 - Creating a suggestion, recording or rating a shot, or editing a coffee never changes a favourite.
-- Promoting sets `replacedAt` on the previous favourite, which stays in history.
+- The pure `planPromotion` rejects a mismatched bag and throws if the active favourite belongs to another person or coffee. Promoting the active shot again changes nothing. Otherwise promotion sets `replacedAt` on the previous favourite, which stays in history.
 - When a person opens a new bag of a coffee they have a favourite for, the first shot form is prefilled from that favourite. The prefill is re-checked against current equipment (see [History and current equipment](#history-and-current-equipment)).
 
 ### Shared machine and concurrent edits

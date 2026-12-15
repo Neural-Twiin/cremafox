@@ -2,5 +2,70 @@
   "app": {
     "name": "Crema Fox",
     "tagline": "A better first shot with every new bag."
+  },
+  "household": {
+    "name": "Household name"
+  },
+  "person": {
+    "name": "Name",
+    "language": "Language",
+    "ratio": "Target ratio (dose : yield)",
+    "timeFrom": "From (s)",
+    "timeTo": "To (s)"
+  },
+  "grinder": {
+    "name": "Name",
+    "finerLegend": "Which way is finer?",
+    "step": "Step size",
+    "min": "Lowest setting",
+    "max": "Highest setting"
+  },
+  "coffee": {
+    "roaster": "Roaster",
+    "name": "Coffee name",
+    "origin": "Origin",
+    "process": "Process",
+    "roastLevel": "Roast level"
+  },
+  "bag": {
+    "roastDate": "Roast date",
+    "openedDate": "Opened on"
+  },
+  "shot": {
+    "grind": "Grind setting",
+    "dose": "Dose (g)",
+    "yield": "Yield in cup (g)",
+    "time": "Time (s)",
+    "note": "Note"
+  },
+  "rate": {
+    "taste": "Taste",
+    "strength": "Strength",
+    "overall": "Overall"
+  },
+  "valid": {
+    "number": "Enter a number, like {example, number}.",
+    "required": "Enter {field}.",
+    "dose": "Enter a dose from {min, number} to {max, number} g.",
+    "yield": "Enter a yield from {min, number} to {max, number} g.",
+    "time": "Enter a time from {min, number} to {max, number} s.",
+    "ratio": "Enter a ratio from {min, number, ::.0} to {max, number, ::.0}.",
+    "timeMin": "Enter a start time from {min, number} to {max, number} s.",
+    "timeMax": "Enter an end time above the start time, up to {max, number} s.",
+    "minBelowMax": "The lowest setting must be below the highest.",
+    "grindMin": "Enter a grind setting from {min, number} to {max, number}.",
+    "step": "Enter a step size above {min, number}, up to {max, number}.",
+    "bound": "Enter a value from {min, number} to {max, number}, or leave it empty.",
+    "note": "Keep the note to {max, number} characters or fewer.",
+    "length": "Use {max, number} characters or fewer for {field}.",
+    "choice": "Choose a valid option for {field}.",
+    "date": "Enter a valid date in YYYY-MM-DD format.",
+    "text": "Enter text for {field}.",
+    "score": "Choose a score from {min, number} to {max, number} for {field}.",
+    "integer": "Enter a whole number.",
+    "decimals": "Use at most {max, plural, one {# decimal place} other {# decimal places}}.",
+    "grinderMin": "Choose a grind setting of {min, number} or higher.",
+    "grinderMax": "Choose a grind setting of {max, number} or lower.",
+    "grinderRange": "Choose a grind setting from {min, number} to {max, number}."
   }
 }

@@ -37,6 +37,8 @@ jobs:
       - run: pnpm licenses:check
         if: ${{ !cancelled() }}
       - run: pnpm build
+      - run: pnpm test:coverage
+        if: ${{ !cancelled() }}
       - run: docker build -t crema-fox:ci .
       - run: CREMA_IMAGE=crema-fox:ci pnpm test:container
       - run: pnpm exec playwright install --with-deps chromium

@@ -2,5 +2,70 @@
   "app": {
     "name": "Crema Fox",
     "tagline": "Un meilleur espresso dès l’ouverture du sac."
+  },
+  "household": {
+    "name": "Nom du foyer"
+  },
+  "person": {
+    "name": "Nom",
+    "language": "Langue",
+    "ratio": "Ratio cible (dose : tasse)",
+    "timeFrom": "De (s)",
+    "timeTo": "À (s)"
+  },
+  "grinder": {
+    "name": "Nom",
+    "finerLegend": "Dans quel sens moudre plus fin ?",
+    "step": "Taille d’un cran",
+    "min": "Réglage minimal",
+    "max": "Réglage maximal"
+  },
+  "coffee": {
+    "roaster": "Torréfacteur",
+    "name": "Nom du café",
+    "origin": "Origine",
+    "process": "Procédé",
+    "roastLevel": "Degré de torréfaction"
+  },
+  "bag": {
+    "roastDate": "Date de torréfaction",
+    "openedDate": "Ouvert le"
+  },
+  "shot": {
+    "grind": "Mouture",
+    "dose": "Dose (g)",
+    "yield": "Poids en tasse (g)",
+    "time": "Durée (s)",
+    "note": "Note"
+  },
+  "rate": {
+    "taste": "Goût",
+    "strength": "Intensité",
+    "overall": "Note globale"
+  },
+  "valid": {
+    "number": "Saisissez un nombre, par exemple {example, number}.",
+    "required": "Renseignez « {field} ».",
+    "dose": "Saisissez une dose de {min, number} à {max, number} g.",
+    "yield": "Saisissez un poids en tasse de {min, number} à {max, number} g.",
+    "time": "Saisissez une durée de {min, number} à {max, number} s.",
+    "ratio": "Saisissez un ratio de {min, number, ::.0} à {max, number, ::.0}.",
+    "timeMin": "Saisissez une durée de départ de {min, number} à {max, number} s.",
+    "timeMax": "Saisissez une durée de fin supérieure au départ, jusqu’à {max, number} s.",
+    "minBelowMax": "Le réglage minimal doit être inférieur au réglage maximal.",
+    "grindMin": "Saisissez une mouture de {min, number} à {max, number}.",
+    "step": "Saisissez une taille de cran supérieure à {min, number}, jusqu’à {max, number}.",
+    "bound": "Saisissez une valeur de {min, number} à {max, number}, ou laissez vide.",
+    "note": "La note doit faire au plus {max, number} caractères.",
+    "length": "Utilisez au plus {max, number} caractères pour « {field} ».",
+    "choice": "Choisissez une option valide pour « {field} ».",
+    "date": "Saisissez une date valide au format AAAA-MM-JJ.",
+    "text": "Saisissez du texte pour « {field} ».",
+    "score": "Choisissez une note de {min, number} à {max, number} pour « {field} ».",
+    "integer": "Saisissez un nombre entier.",
+    "decimals": "Utilisez au plus {max, plural, one {# décimale} other {# décimales}}.",
+    "grinderMin": "Choisissez une mouture supérieure ou égale à {min, number}.",
+    "grinderMax": "Choisissez une mouture inférieure ou égale à {max, number}.",
+    "grinderRange": "Choisissez une mouture de {min, number} à {max, number}."
   }
 }

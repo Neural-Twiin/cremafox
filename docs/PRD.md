@@ -65,13 +65,13 @@ The quotes below preserve both languages of the [original README at e63ddb2](htt
 
 ## 8. Suggestion behaviour
 
-After a rating, you see one change or “keep this recipe” with a one-sentence reason in your language. The [rule table](architecture.md#suggestion-engine-draft-rule-table-finalised-with-the-owner-in-m1-03) tries these steps in order.
+After a rating, you see one change or “keep this recipe” with a one-sentence reason in your language. The [rule table](architecture.md#suggestion-engine) tries these steps in order.
 
 1. If the grinder, bag or coffee has been archived, or the grind is now out of range, keep the recipe and explain what needs attention.
 2. For balanced taste and an overall score of at least four, keep the recipe and highlight the favourite action.
 3. If the yield-to-dose ratio differs from your target by more than 0.5, aim for the target yield rounded to the nearest gram.
 4. For a sour, fast shot, grind one step finer. For a bitter, slow shot, grind one step coarser.
-5. Otherwise add 2 g of yield for sourness or subtract 2 g for bitterness. With balanced taste, subtract 2 g for a weak shot or add 2 g for a strong one.
+5. Otherwise add up to 2 g of yield for sourness or subtract up to 2 g for bitterness. With balanced taste, subtract up to 2 g for a weak shot or add up to 2 g for a strong one. Cap the change at the edge of your target ratio ± 0.5. If no change fits, keep the recipe with the reason “limits reached, check your grinder or dose”.
 
 Each change stays within the allowed range. If a limit would leave the value unchanged, try the next applicable rule. If nothing changes, keep the recipe. When limits prevented a change, the reason asks you to check the grinder or dose. The engine never adjusts dose in v1.
 
@@ -85,7 +85,12 @@ The optional managed service comes after v1. Households will have separate data 
 
 ## 10. Open decisions
 
-No owner question remains open for M1 sign-off. M1-03 still reviews the draft ranges and suggestion table with the owner. The accepted plan is CREMA-1 comment `01M9VJC2KETGSSVK9ETWFGRVC4`.
+No owner question remains open for M1 sign-off. The accepted plan is CREMA-1 comment `01M9VJC2KETGSSVK9ETWFGRVC4`.
+
+The owner confirmed two decisions for M1-03.
+
+- CREMA-5 Q1, option b (`01M9VN4BQGSSC5BR9CYPKEZ40F`) approves the field ranges, decimal precision and rules with the yield cap in §8.
+- CREMA-5 Q2, option a (`01M9VNEXEBNJ51JS3DC6ANG8EA`) sets a maximum of 1000 for grind settings, step sizes and both grinder bounds.
 
 | Decision | CREMA-1 answer |
 | --- | --- |
