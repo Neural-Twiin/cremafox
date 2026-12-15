@@ -8,10 +8,10 @@
 | File | What it is |
 | --- | --- |
 | this note | Flows, screens, states, rules for builders, the owner's decisions |
-| [`CREMA-4/copy.js`](CREMA-4/copy.js) | The copy deck: 242 strings, EN + FR, ICU format. Builders lift keys into the locale files. |
+| [`CREMA-4/copy.js`](CREMA-4/copy.js) | The copy deck: 244 strings, EN + FR, ICU format. Builders lift keys into the locale files. |
 | [`CREMA-4/copy.md`](CREMA-4/copy.md) | The same deck as a readable table (generated) |
-| [`CREMA-4/mockups.html`](CREMA-4/mockups.html) | Low-fidelity mockups of 29 screens/states. Open `?gallery=1` to see them all in both languages. |
-| [`CREMA-4/shots/`](CREMA-4/shots/) | 58 screenshots (29 screens × EN/FR) at 360×800 |
+| [`CREMA-4/mockups.html`](CREMA-4/mockups.html) | Low-fidelity mockups of 30 screens/states. Open `?gallery=1` to see them all in both languages. |
+| [`CREMA-4/shots/`](CREMA-4/shots/) | 60 screenshots (30 screens × EN/FR) at 360×800 |
 | [`CREMA-4/check-copy.mjs`](CREMA-4/check-copy.mjs), [`CREMA-4/render-mockups.mjs`](CREMA-4/render-mockups.mjs) | The FR copy-length and 360×800 fit checks; [`render-report.md`](CREMA-4/render-report.md) is their last output |
 
 The mockups are a design artefact, not product code. Their look (colours, type) is a placeholder; the structure, order, states and copy are the design.
@@ -249,7 +249,8 @@ Layout, top to bottom: bag card (coffee, roaster; the bag is fixed — to log on
 | Engine output (row → `reasonKey`, names proposed for M1-03) | Headline | Change line | Primary | Secondary |
 | --- | --- | --- | --- | --- |
 | E(a) `grinder_archived` | `sugg.keep` | — | Log next shot (opens state R) | — |
-| E(b) `bag_archived` | `sugg.keep` | — | **Open a new bag** | **Unarchive this bag** |
+| E(b) `bag_archived` (bag archived) | `sugg.keep` | — | **Open a new bag** | **Unarchive this bag** |
+| E(b) `bag_archived` (coffee archived, bag active) | `sugg.keep` | — | **Open a new bag** | **Unarchive this coffee** |
 | E(c) `grinder_out_of_range` | `sugg.keep` | — | Log next shot (opens state C) | Make this my favourite |
 | 1 `dialled_in` | `sugg.keep` | — | **★ Make this my favourite** (or the badge "Your favourite" + Log next shot if it already is) | Log next shot |
 | 2 `ratio_off` | `sugg.adjust.yieldRatio` | `sugg.change.yield` | Log next shot | Make this my favourite |
@@ -260,8 +261,9 @@ Layout, top to bottom: bag card (coffee, roaster; the bag is fixed — to log on
 | 9 `limits_reached` | `sugg.keep` | — | Log next shot | Make this my favourite |
 
 - Reason sentences are `reason.<key>`. Variables come from stored records only (the shot, the rating, the stored suggestion), never from the person's *current* targets, so an old suggestion never shows numbers that weren't used to compute it. That is why `reason.ratio_off` gives the shot's ratio but not the target.
+- When only the coffee is archived at rating or re-rating, show `reason.coffee_archived` as the E(b) copy variant. **Unarchive this coffee** restores the coffee (§6.4) so its active bags reappear in pickers. **Open a new bag** still leads to S5 for another coffee.
 - Re-rating an **older** shot (not the newest on its bag): the card shows its new suggestion, plus `sugg.olderShot`; the primary button is **Back** (to S13), not Log next shot ([`suggOlder`](CREMA-4/shots/suggOlder-en.png)).
-- Screens: [`suggLimits`](CREMA-4/shots/suggLimits-fr.png), [`suggBagArchived`](CREMA-4/shots/suggBagArchived-fr.png), [`suggOutOfRange`](CREMA-4/shots/suggOutOfRange-fr.png), [`suggDialledIn`](CREMA-4/shots/suggDialledIn-en.png), [`suggRatio`](CREMA-4/shots/suggRatio-fr.png).
+- Screens: [`suggLimits`](CREMA-4/shots/suggLimits-fr.png), [`suggBagArchived`](CREMA-4/shots/suggBagArchived-fr.png), [`suggCoffeeArchived`](CREMA-4/shots/suggCoffeeArchived-fr.png), [`suggOutOfRange`](CREMA-4/shots/suggOutOfRange-fr.png), [`suggDialledIn`](CREMA-4/shots/suggDialledIn-en.png), [`suggRatio`](CREMA-4/shots/suggRatio-fr.png).
 
 ### S13 · Bag and your shots (M1-07, favourite actions M1-08)
 
@@ -336,13 +338,13 @@ CHROME=<chrome-headless-shell> node docs/design/CREMA-4/render-mockups.mjs
 
 | Check | Result |
 | --- | --- |
-| Every key has EN and FR; ICU placeholders match | 242 strings, 0 errors |
+| Every key has EN and FR; ICU placeholders match | 244 strings, 0 errors |
 | Informal French (`tu`, `toi`, `ton`, `ta`, `tes`, `t’`) — the X6 list | 0 |
 | French `; : ? !` preceded by a narrow no-break space | 0 errors |
-| Total length FR / EN | 1.20× (8,614 vs 7,186 characters) |
+| Total length FR / EN | 1.20× (8,695 vs 7,276 characters) |
 | Over-budget strings in tight slots | 0 (the two grinder-direction cards were budgeted as buttons, then re-slotted as full-width labels that may wrap) |
 | FR more than 1.4× EN in tight slots | 23, e.g. `common.save` "Enregistrer" (2.75×), `home.nextShot` "Prochain espresso" (1.89×) — each checked in the renders below |
-| 29 screens × EN/FR rendered at 360×800 | 58 renders, **0 problems**: no sideways scroll, no clipped text, no rating label over 2 lines, no target under 44 px, every dialog fits |
+| 30 screens × EN/FR rendered at 360×800 | 60 renders, **0 problems**: no sideways scroll, no clipped text, no rating label over 2 lines, no target under 44 px, every dialog fits |
 | Rate screen | Fits without scrolling in EN and FR; 4 taps submit a complete rating |
 
 What the renders showed and the design accepts: in French the two buttons on an unrated bag card ("Évaluer le dernier" / "Prochain espresso") wrap to two lines each, and long screen titles ("Première gorgée", "Noter un espresso") wrap beside the person chip. Neither clips or overflows. Full table: [`render-report.md`](CREMA-4/render-report.md).

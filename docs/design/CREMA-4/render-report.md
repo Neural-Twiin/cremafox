@@ -1,6 +1,6 @@
 # CREMA-4 mockup render audit (generated)
 
-Chromium headless, 360×800, scale 1. 58 renders, 0 with problems.
+Chromium headless, 360×800, scale 1. 60 renders, 0 with problems.
 
 | Screen | Lang | Page height (px) | Problems |
 | --- | --- | --- | --- |
@@ -50,6 +50,8 @@ Chromium headless, 360×800, scale 1. 58 renders, 0 with problems.
 | suggOutOfRange | fr | 800 | none |
 | suggBagArchived | en | 800 | none |
 | suggBagArchived | fr | 800 | none |
+| suggCoffeeArchived | en | 800 | none |
+| suggCoffeeArchived | fr | 800 | none |
 | suggDialledIn | en | 800 | none |
 | suggDialledIn | fr | 800 | none |
 | suggOlder | en | 800 | none |

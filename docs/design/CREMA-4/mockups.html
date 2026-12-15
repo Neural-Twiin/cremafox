@@ -195,6 +195,7 @@ SCREENS.suggAdjust = () => suggScreen({ head: t("sugg.adjust.grindFiner"), chang
 SCREENS.suggRatio = () => suggScreen({ head: t("sugg.adjust.yieldRatio"), change: t("sugg.change.yield", { from: 27, to: 36 }), reason: t("reason.ratio_off", { actual: n1(1.5), target: n1(2) }), primary: P("sugg.logNext"), secondary: Sec("sugg.makeFavourite") });
 SCREENS.suggLimits = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.limits_reached"), primary: P("sugg.logNext"), secondary: Sec("sugg.makeFavourite") });
 SCREENS.suggBagArchived = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.bag_archived"), primary: P("sugg.openNewBag"), secondary: Sec("sugg.unarchiveBag") });
+SCREENS.suggCoffeeArchived = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.coffee_archived"), primary: P("sugg.openNewBag"), secondary: Sec("sugg.unarchiveCoffee") });
 SCREENS.suggOutOfRange = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.grinder_out_of_range"), primary: P("sugg.logNext"), secondary: Sec("sugg.makeFavourite") });
 SCREENS.suggDialledIn = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.dialled_in", { overall: 4 }), primary: `<button class="btn primary block" type="button">★ ${t("sugg.makeFavourite")}</button>`, secondary: Sec("sugg.logNext") });
 SCREENS.suggOlder = () => suggScreen({ head: t("sugg.adjust.yieldUp"), change: t("sugg.change.yield", { from: 36, to: 38 }), reason: t("reason.sour"), note: `<div class="notice info">${t("sugg.olderShot")}</div>`, primary: `<button class="btn primary block" type="button">${t("common.back")}</button>`, secondary: "" });
@@ -213,7 +214,7 @@ SCREENS.inUse = () => SCREENS.grinderForm() + dialog(`<h1 id="dt">${t("error.in_
 SCREENS.inUseCoffee = () => SCREENS.grinderForm() + dialog(`<h1 id="dt">${t("error.in_use.title", { name: "Decaf Colombia El Carmen" })}</h1><p style="margin:0">${t("error.in_use.coffee")}</p><button class="btn primary block" value="archive" autofocus>${t("error.in_use.archive")}</button><button class="btn text block" value="">${t("common.cancel")}</button>`);
 SCREENS.archivedToast = () => SCREENS.home() + `<div class="toast" role="status"><span>${t("archive.done", { name: "Kenya Gatomboya AA" })}</span><button class="btn small" type="button">${t("archive.undo")}</button></div>`;
 
-const ORDER = ["setup", "signin", "picker", "personFirst", "homeEmpty", "home", "archivedToast", "grinderForm", "bagOpen", "bagDetail", "shotSuggested", "shotUnrated", "shotOutOfRange", "shotArchivedGrinder", "shotNoGrinder", "shotStaleBag", "rate", "rerate", "suggAdjust", "suggRatio", "suggLimits", "suggOutOfRange", "suggBagArchived", "suggDialledIn", "suggOlder", "favReplace", "staleVersion", "inUse", "inUseCoffee"];
+const ORDER = ["setup", "signin", "picker", "personFirst", "homeEmpty", "home", "archivedToast", "grinderForm", "bagOpen", "bagDetail", "shotSuggested", "shotUnrated", "shotOutOfRange", "shotArchivedGrinder", "shotNoGrinder", "shotStaleBag", "rate", "rerate", "suggAdjust", "suggRatio", "suggLimits", "suggOutOfRange", "suggBagArchived", "suggCoffeeArchived", "suggDialledIn", "suggOlder", "favReplace", "staleVersion", "inUse", "inUseCoffee"];
 
 // ── Audit (read by render-mockups.mjs) ────────────────────────
 function audit(name) {

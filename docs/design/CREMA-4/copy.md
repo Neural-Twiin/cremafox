@@ -1,6 +1,6 @@
 # CREMA-4 copy deck (generated from copy.js — do not edit by hand)
 
-242 strings. French uses "vous"; U+202F before ; : ? ! and U+00A0 between a number and its unit.
+244 strings. French uses "vous"; U+202F before ; : ? ! and U+00A0 between a number and its unit.
 
 | Key | Slot | English | Français | FR/EN |
 | --- | --- | --- | --- | --- |
@@ -180,8 +180,10 @@
 | `sugg.olderShot` | body | This isn’t your newest shot on this bag, so your next shot still starts from the newest one. | Ce n’est pas votre espresso le plus récent avec ce sac : le prochain partira donc du plus récent. | 1.05 |
 | `sugg.openNewBag` | button | Open a new bag | Ouvrir un nouveau sac | 1.50 |
 | `sugg.unarchiveBag` | button | Unarchive this bag | Désarchiver ce sac | 1.00 |
+| `sugg.unarchiveCoffee` | button | Unarchive this coffee | Désarchiver ce café | 0.90 |
 | `reason.grinder_archived` | body | This shot’s grinder has been archived, so there’s no change to suggest. Pick an active grinder for your next shot. | Le moulin de cet espresso a été archivé, il n’y a donc pas d’ajustement à proposer. Choisissez un moulin actif pour le prochain. | 1.12 |
 | `reason.bag_archived` | body | This bag has been archived, so there’s no change to suggest. Unarchive it or open a new bag. | Ce sac a été archivé, il n’y a donc pas d’ajustement à proposer. Désarchivez-le ou ouvrez un nouveau sac. | 1.14 |
+| `reason.coffee_archived` | body | This coffee has been archived, so unarchive it to use this bag again. | Ce café a été archivé : désarchivez-le pour réutiliser ce sac. | 0.90 |
 | `reason.grinder_out_of_range` | body | This grind is now outside the grinder’s limits, so there’s no change to suggest. Check the setting on your next shot. | Cette mouture est maintenant hors des limites du moulin, il n’y a donc pas d’ajustement à proposer. Vérifiez le réglage au prochain espresso. | 1.21 |
 | `reason.dialled_in` | body | Balanced and rated {overall} out of 5: this recipe works. | Équilibré et noté {overall} sur 5 : cette recette fonctionne. | 1.07 |
 | `reason.ratio_off` | body | Your ratio was 1:{actual}, more than 0.5 away from your target ratio. | Votre ratio était de 1:{actual}, à plus de 0,5 de votre ratio cible. | 0.99 |

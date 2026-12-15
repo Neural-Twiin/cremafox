@@ -215,11 +215,14 @@ globalThis.CREMA_COPY = {
   "sugg.olderShot": { slot: "body", en: "This isn’t your newest shot on this bag, so your next shot still starts from the newest one.", fr: `Ce n’est pas votre espresso le plus récent avec ce sac${N}: le prochain partira donc du plus récent.` },
   "sugg.openNewBag": { slot: "button", en: "Open a new bag", fr: "Ouvrir un nouveau sac" },
   "sugg.unarchiveBag": { slot: "button", en: "Unarchive this bag", fr: "Désarchiver ce sac" },
+  "sugg.unarchiveCoffee": { slot: "button", en: "Unarchive this coffee", fr: "Désarchiver ce café" },
 
   // Reasons: one sentence each, keyed by the engine's reasonKey (names are
   // proposals; M1-03 owns the final keys). Rows refer to architecture §3.
   "reason.grinder_archived": { slot: "body", en: "This shot’s grinder has been archived, so there’s no change to suggest. Pick an active grinder for your next shot.", fr: "Le moulin de cet espresso a été archivé, il n’y a donc pas d’ajustement à proposer. Choisissez un moulin actif pour le prochain." },
   "reason.bag_archived": { slot: "body", en: "This bag has been archived, so there’s no change to suggest. Unarchive it or open a new bag.", fr: "Ce sac a été archivé, il n’y a donc pas d’ajustement à proposer. Désarchivez-le ou ouvrez un nouveau sac." },
+  // Display variant of row E(b) bag_archived when only the coffee is archived.
+  "reason.coffee_archived": { slot: "body", en: "This coffee has been archived, so unarchive it to use this bag again.", fr: `Ce café a été archivé${N}: désarchivez-le pour réutiliser ce sac.` },
   "reason.grinder_out_of_range": { slot: "body", en: "This grind is now outside the grinder’s limits, so there’s no change to suggest. Check the setting on your next shot.", fr: "Cette mouture est maintenant hors des limites du moulin, il n’y a donc pas d’ajustement à proposer. Vérifiez le réglage au prochain espresso." },
   "reason.dialled_in": { slot: "body", en: "Balanced and rated {overall} out of 5: this recipe works.", fr: `Équilibré et noté {overall} sur 5${N}: cette recette fonctionne.` },
   "reason.ratio_off": { slot: "body", en: "Your ratio was 1:{actual}, more than 0.5 away from your target ratio.", fr: "Votre ratio était de 1:{actual}, à plus de 0,5 de votre ratio cible." },
