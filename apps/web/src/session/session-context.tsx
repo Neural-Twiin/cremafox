@@ -44,6 +44,7 @@ export function useController() {
   function go(next: Phase, path?: string) {
     setPhase(next)
     setNotice(undefined)
+    setCreated(undefined)
     if (next !== 'active') setActive(undefined)
     if (path) void navigate(path, { replace: true })
   }
@@ -51,7 +52,6 @@ export function useController() {
   function signedOut(next: 'signin' | 'setup') {
     setPrevious(undefined)
     setExpired(false)
-    setCreated(undefined)
     setPeople([])
     setHousehold('')
     go(next, next === 'signin' ? '/sign-in' : '/')
@@ -60,7 +60,6 @@ export function useController() {
   function open(profile: Profile, path = '/') {
     setPrevious(undefined)
     setExpired(false)
-    setCreated(undefined)
     setActive(profile)
     remember(lastId, profile.id)
     go('active', path)
@@ -111,7 +110,6 @@ export function useController() {
         await boot({ ...sessionForBoot.current!, activePersonId: null }, true)
       } else {
         setExpired(false)
-        setCreated(undefined)
         go('picker', '/people')
         await showPicker({ key: 'error.person_not_found' }, caller === 'activation')
       }
@@ -156,8 +154,10 @@ export function useController() {
   // Only an actual return from Add needs a fresh list. The initial history
   // entry can also be a POP, and another list read would erase boot errors.
   const lastPath = useRef(pathname)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (phase === 'picker' && lastPath.current === '/people/new' && pathname === '/people') {
+      // Back abandons activation before the list read, which can itself return 401.
+      go('picker')
       void showPicker()
     }
     lastPath.current = pathname

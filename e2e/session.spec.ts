@@ -135,6 +135,45 @@ for (const screen of ['first', 'add', 'add history', 'post-login', 'switch']) {
   })
 }
 
+for (const expiry of ['on pick', 'on list refresh']) {
+  test('AC9 Back from failed activation leaves picker unbound, expiry ' + expiry, async ({ page, context, instance }) => {
+    await seed(page, instance, ['Alex'], false)
+    await page.goto('/')
+    await click(page, copy().picker.add)
+    await fillProfile(page, 'Cam')
+    await page.route('**/api/session/person', r => r.abort(), { times: 1 })
+    await submit(page)
+    await expect(page.getByRole('alert')).toContainText(copy().person.activateFailed.replace('{name}', 'Cam'))
+
+    if (expiry === 'on list refresh') await context.clearCookies()
+    await page.goBack()
+    await expect(page.locator('main h1')).toHaveText(copy().picker.title)
+    if (expiry === 'on pick') {
+      await expect(page.locator('li button:enabled')).toHaveCount(2)
+      await click(page, copy().picker.add)
+      await expect(input(page, 'displayName')).toHaveValue('')
+      const refresh = page.waitForResponse('**/api/people')
+      await click(page, copy().common.back)
+      expect((await refresh).status()).toBe(200)
+      await context.clearCookies()
+      await pick(page, 'Alex')
+    }
+    await expect(page.getByRole('dialog')).toBeVisible()
+    let picks = 0
+    page.on('request', r => {
+      if (r.url().endsWith('/api/session/person')) picks++
+    })
+    await signIn(page, instance)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(picks).toBe(0)
+    await expect(page).toHaveURL(/\/people$/)
+    await expect(page.locator('li button:enabled')).toHaveCount(2)
+    expect((await session(page)).activePersonId).toBeNull()
+    await pick(page, 'Cam')
+    await shell(page, 'Cam')
+  })
+}
+
 test('AC9.6 delayed B cannot replace confirmed C', async ({ page, instance }) => {
   test.setTimeout(60000)
   const [, , c] = await seed(page, instance, ['Alex', 'Bea', 'Cam'])

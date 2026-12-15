@@ -7,7 +7,7 @@ import { sorted } from './person-form-model'
 
 export function PersonPicker() {
   const { t } = useTranslation()
-  const { household, people, pick, previous, back, busy, notice, logout, locale } = useSession()
+  const { household, people, pick, previous, back, busy, notice, logout, locale, expired } = useSession()
   const navigate = useNavigate()
   const blocked = busy || notice?.key === 'error.session_unknown' && !!notice.retry
   return <>
@@ -15,7 +15,7 @@ export function PersonPicker() {
     <main>
       <h1>{t('picker.title')}</h1>
       <p className="hint">{t('picker.household', { household })}</p>
-      <Notice />
+      {!expired && <Notice />}
       <ul className="people">
         {sorted(people, locale).map(profile => <li key={profile.id}>
           <button disabled={blocked} onClick={() => pick(profile)}>
