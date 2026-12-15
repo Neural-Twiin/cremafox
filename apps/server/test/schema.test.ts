@@ -73,8 +73,9 @@ test('AC3 SQL and Drizzle agree on every table, column, key and unique index', (
   }
   for (const table of tables) {
     const columns = db.prepare('SELECT name, "notnull", pk FROM pragma_table_info(?) ORDER BY name').all(table.name)
+    const composite = table.primaryKeys.flatMap(key => key.columns.map(column => column.name))
     expect(columns).toEqual(table.columns.map(c => ({
-      name: c.name, notnull: Number(c.notNull), pk: Number(c.primary),
+      name: c.name, notnull: Number(c.notNull), pk: c.primary ? 1 : composite.indexOf(c.name) + 1,
     })).sort((a,b) => a.name.localeCompare(b.name)))
     const indexes = db.prepare('SELECT name, partial FROM pragma_index_list(?) WHERE "unique" AND origin <> \'pk\'')
       .all(table.name) as { name: string, partial: number }[]

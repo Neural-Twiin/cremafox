@@ -41,8 +41,8 @@ test.each([
   for (const item of ISSUE_CATALOGUE) {
     const { fieldLabelKey, key } = messageFor(item)
     const [group, field] = fieldLabelKey.split('.')
-    const label = (locale as Record<string, Record<string, string>>)[group!]![field!]
-    expect(label?.trim()).toBeTruthy()
+    const label = (locale as Record<string, Record<string, unknown>>)[group!]![field!]
+    expect(typeof label === 'string' && label.trim()).toBeTruthy()
     expect(label).not.toBe(fieldLabelKey)
     const text = formatIssue(t, item)
     expect(text.trim()).toBeTruthy()

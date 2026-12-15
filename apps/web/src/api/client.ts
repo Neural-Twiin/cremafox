@@ -8,7 +8,7 @@ export type Health = { status: 'ok' | 'setup_required' }
 export class NetworkError extends Error {}
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, readonly messageKey = 'error.' + code,
-    readonly details: { issues?: ValidationIssue[] } = {}) {
+    readonly details: { issues?: ValidationIssue[], coffeeId?: string } = {}) {
     super(code)
   }
 }
@@ -22,13 +22,17 @@ export function errorKey(error: unknown) {
 }
 
 export function client(onExpired?: () => void) {
-  async function request<T>(path: string, method = 'GET', body?: object, headers?: Record<string, string>): Promise<T> {
+  async function request<T>(path: string, method = 'GET', body?: object, headers?: Record<string, string>,
+    successStatuses?: number[]): Promise<T> {
     try {
       const response = await fetch(path, {
         method, credentials: 'same-origin', signal: AbortSignal.timeout(15000),
         headers: body ? { 'Content-Type': 'application/json', ...headers } : headers,
         body: JSON.stringify(body),
       })
+      if (response.ok && successStatuses && !successStatuses.includes(response.status)) {
+        throw new NetworkError('Unexpected success status ' + response.status)
+      }
       if (response.status === 204) return undefined as T
       if (response.status === 401 && !path.startsWith('/api/auth/')) onExpired?.()
       const data = await response.json().catch(() => null)
@@ -47,6 +51,7 @@ export function client(onExpired?: () => void) {
 
   const personal = (id: string) => ({ 'X-Crema-Person': id })
   return {
+    request,
     health: () => request<Health>('/healthz'),
     login: (username: string, password: string) => request<Session>('/api/auth/login', 'POST', { username, password }),
     logout: () => request<void>('/api/auth/logout', 'POST', {}),

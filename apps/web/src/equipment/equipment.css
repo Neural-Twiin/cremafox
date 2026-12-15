@@ -1,0 +1,38 @@
+a.primary { background: var(--coffee); color: white; }
+.danger { color: var(--error); border-color: currentColor; }
+main:has(.direction) .field, main:has(.columns input[type=date]) .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.field .badge { margin-inline: 0; justify-self: start; }
+.field input[type=date] { min-inline-size: 0; padding-inline: .35rem; }
+.direction { display: block; margin-block: .375rem; }
+.direction span { display: flex; text-align: start; gap: .75rem; padding: .75rem; }
+.direction span::before {
+  content: ""; flex: none; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor;
+}
+.direction input:checked + span::before { background: white; box-shadow: inset 0 0 0 3px var(--coffee); }
+.records { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); }
+.card { display: grid; gap: .5rem; background: white; border: 1px solid var(--line); border-radius: 14px; padding: .75rem; }
+.card a { display: grid; text-align: start; gap: .25rem; border: none; padding: .25rem; }
+.card .badge { margin-inline-start: 0; justify-self: start; }
+.card dl { margin: 0; }
+.card dt { font-weight: 600; }
+.card dd { white-space: pre-wrap; margin: 0 0 .5rem; }
+.toast {
+  position: fixed; inset: auto 0 calc(4.5rem + env(safe-area-inset-bottom)); margin: auto;
+  inline-size: min(30rem, 94%); background: var(--ink); color: white; padding: .5rem;
+  max-block-size: 42dvh; overflow: auto;
+}
+.toast:popover-open { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.toast [role=status] { background: transparent; padding: .25rem; flex: 1 1 8rem; }
+.toast .plain { color: white; }
+main:has(.toast) { padding-bottom: 12rem; }
+.records li > a { display: grid; }
+.records .complete { display: flex; align-items: center; gap: .5rem; }
+.records .complete::before { content: "✓"; }
+.records li.hint { padding-inline: 1rem; }
+select {
+  font: inherit; background: white; color: inherit; width: 100%; min-height: 48px;
+  padding: .5rem; border: 1px solid #767676; border-radius: 10px;
+}
+summary { padding-block: .75rem; min-block-size: 48px; font-weight: 600; cursor: pointer; }
+.duplicate { padding: .75rem; background: #fff4e5; border-inline-start: 4px solid #894b00; border-radius: 12px; }
+.duplicate [role=status] { background: transparent; padding: 0; }

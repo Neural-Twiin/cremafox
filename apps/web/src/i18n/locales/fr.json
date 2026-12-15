@@ -35,18 +35,51 @@
     "finerLegend": "Dans quel sens moudre plus fin ?",
     "step": "Taille d’un cran",
     "min": "Réglage minimal",
-    "max": "Réglage maximal"
+    "max": "Réglage maximal",
+    "add": "Ajouter un moulin",
+    "addTitle": "Ajouter un moulin",
+    "editTitle": "Modifier le moulin",
+    "finerLower": "Les petits chiffres sont plus fins",
+    "finerHigher": "Les grands chiffres sont plus fins",
+    "finerHint": "Vérifiez le cadran. Si ce choix est faux, chaque suggestion de mouture ira dans le mauvais sens.",
+    "finerRequired": "Choisissez le sens le plus fin.",
+    "stepHint": "De combien un clic ou un repère change le réglage. Mettez 1 pour des nombres entiers, 0,5 pour des demi-crans.",
+    "boundsHint": "Laissez vide si votre moulin n’a pas de limite. Les espressos déjà notés gardent leurs réglages.",
+    "directionChangedHint": "Les suggestions passées gardent le sens avec lequel elles ont été faites.",
+    "range": {
+      "both": "Réglages de {min} à {max}",
+      "min": "Réglages à partir de {min}",
+      "max": "Réglages jusqu’à {max}",
+      "none": "Sans limite"
+    }
   },
   "coffee": {
     "roaster": "Torréfacteur",
     "name": "Nom du café",
     "origin": "Origine",
     "process": "Procédé",
-    "roastLevel": "Degré de torréfaction"
+    "roastLevel": "Degré de torréfaction",
+    "duplicate": "Vous avez déjà {roaster} {name}. Utilisez-le pour retrouver votre favori.",
+    "useExisting": "Utiliser ce café",
+    "unarchiveAndUse": "Désarchiver et utiliser",
+    "editTitle": "Modifier le café",
+    "label": "Café",
+    "fullName": "{roaster} {name}",
+    "bags": "Sacs"
   },
   "bag": {
     "roastDate": "Date de torréfaction",
-    "openedDate": "Ouvert le"
+    "openedDate": "Ouvert le",
+    "pickTitle": "Quel café ?",
+    "search": "Rechercher un café",
+    "newCoffee": "Nouveau café",
+    "formTitle": "Ouvrir un sac",
+    "save": "Ouvrir le sac",
+    "coffeeLocked": "Des espressos ont été notés avec ce sac, son café ne peut donc plus changer. Ouvrez plutôt un nouveau sac.",
+    "editTitle": "Modifier le sac",
+    "coffeeGone": "{name} a été supprimé entre-temps. Choisissez un autre café ou ajoutez-le de nouveau ; vos dates sont conservées.",
+    "duplicateGone": "Le café correspondant a été renommé entre-temps. Vérifiez les informations, puis touchez de nouveau Ouvrir le sac.",
+    "label": "Sac"
   },
   "shot": {
     "grind": "Mouture",
@@ -84,7 +117,8 @@
     "grinderMin": "Choisissez une mouture supérieure ou égale à {min, number}.",
     "grinderMax": "Choisissez une mouture inférieure ou égale à {max, number}.",
     "grinderRange": "Choisissez une mouture de {min, number} à {max, number}.",
-    "errorSummary": "{n, plural, one {Corrigez # champ pour enregistrer.} other {Corrigez # champs pour enregistrer.}}"
+    "errorSummary": "{n, plural, one {Corrigez # champ pour enregistrer.} other {Corrigez # champs pour enregistrer.}}",
+    "coffee": "Choisissez un café."
   },
   "nav": {
     "brew": "Espresso",
@@ -120,7 +154,8 @@
     "reload": "Recharger",
     "done": "Terminé",
     "showArchived": "Afficher les archives",
-    "moreDetails": "Plus de détails"
+    "moreDetails": "Plus de détails",
+    "close": "Fermer"
   },
   "setup": {
     "title": "Crema Fox n’est pas encore configuré",
@@ -149,7 +184,27 @@
     "selection_changed": "Quelqu’un a changé de personne sur cet appareil au même moment. Choisissez de nouveau.",
     "session_unknown": "Crema Fox ne peut pas vérifier pour l’instant quel profil est sélectionné. Réessayez.",
     "switch_unconfirmed": "Crema Fox n’a pas pu confirmer le passage au profil de {name}. Choisissez de nouveau.",
-    "person_not_found": "Ce profil n’existe plus. Choisissez-en un autre."
+    "person_not_found": "Ce profil n’existe plus. Choisissez-en un autre.",
+    "in_use": {
+      "title": "{name} est utilisé",
+      "grinder": "Des espressos ont été notés avec ce moulin : le supprimer casserait leur historique. Archivez-le plutôt : il disparaît des listes mais reste dans les anciens espressos.",
+      "bag": "Des espressos ont été notés avec ce sac : le supprimer casserait leur historique. Archivez-le plutôt : il disparaît des listes mais reste dans les anciens espressos.",
+      "coffee": "Ce café a des sacs, y compris archivés, il ne peut donc pas être supprimé. Archivez-le plutôt : il disparaît des listes et votre favori reste.",
+      "archive": "Archiver plutôt",
+      "alreadyArchived": "Il est déjà archivé et reste donc hors des listes. Il ne peut pas être supprimé tant qu’il est utilisé."
+    },
+    "stale_version": {
+      "title": "Quelqu’un d’autre a modifié cette fiche",
+      "body": "{name} a été enregistré sur un autre appareil après son ouverture ici. Rechargez pour voir la dernière version, puis refaites votre modification.",
+      "yourEdits": "Vos modifications non enregistrées",
+      "action": "{name} a été modifié sur un autre appareil. Il a été rechargé ; recommencez si vous le souhaitez toujours."
+    },
+    "bag_has_shots": "Des espressos ont été notés avec ce sac, son café ne peut donc plus changer.",
+    "coffee_exists": "Un autre café s’appelle déjà {roaster} {name}. Changez le nom ou continuez d’utiliser ce café.",
+    "coffee_archived": "{name} a été archivé entre-temps. Choisissez un autre café ou désarchivez-le d’abord.",
+    "idempotency_key_retired": "Crema Fox n’a pas enregistré cet élément. Vérifiez les informations et enregistrez de nouveau.",
+    "coffee_gone": "{name} a été supprimé entre-temps. Choisissez un autre café.",
+    "coffee_changed": "Ce café s’appelle maintenant {name}. Vérifiez que c’est bien celui que vous voulez, puis réessayez."
   },
   "picker": {
     "title": "Qui prépare le café ?",
@@ -157,10 +212,16 @@
     "household": "Foyer : {household}"
   },
   "home": {
-    "title": "Sacs ouverts"
+    "title": "Sacs ouverts",
+    "openBag": "Ouvrir un nouveau sac",
+    "emptyTitle": "Préparons votre premier espresso",
+    "stepGrinder": "1. Ajoutez votre moulin",
+    "stepBag": "2. Ouvrez un sac de café",
+    "stepShot": "3. Notez et évaluez un espresso"
   },
   "coffees": {
-    "title": "Cafés"
+    "title": "Cafés",
+    "bags": "{n, plural, =0 {Aucun sac ouvert} one {# sac ouvert} other {# sacs ouverts}}"
   },
   "grinders": {
     "title": "Moulins"
@@ -171,5 +232,45 @@
   },
   "session": {
     "continueAs": "Continuer en tant que {name}"
+  },
+  "sugg": {
+    "unarchiveCoffee": "Désarchiver ce café"
+  },
+  "reason": {
+    "coffee_archived": "Ce café a été archivé : désarchivez-le pour réutiliser ce sac."
+  },
+  "bagDetail": {
+    "opened": "Ouvert le {date}",
+    "roasted": "Torréfié le {date}"
+  },
+  "archive": {
+    "done": "{name} archivé",
+    "undo": "Annuler",
+    "coffeeNote": "Ses sacs disparaissent aussi des listes. Votre favori et votre historique restent."
+  },
+  "unarchive": {
+    "done": "{name} est de retour dans les listes",
+    "bagHidden": "{name} est désarchivé, mais reste hors des listes tant que son café est archivé."
+  },
+  "delete": {
+    "confirmTitle": "Supprimer {name} ?",
+    "confirmBody": "Cette action est définitive.",
+    "done": "{name} supprimé"
+  },
+  "edit": {
+    "saved": "{name} enregistré"
+  },
+  "create": {
+    "deletedSince": "Cet enregistrement a bien eu lieu, mais quelqu’un l’a supprimé depuis. Enregistrez de nouveau pour l’ajouter.",
+    "unconfirmed": "Crema Fox n’a pas pu confirmer l’enregistrement. Réessayez : il ne sera pas ajouté deux fois."
+  },
+  "notice": {
+    "deletedMeanwhile": "{name} a été supprimé sur un autre appareil."
+  },
+  "equipment": {
+    "missing": "Cette fiche n’existe plus.",
+    "notifications": "Notifications",
+    "actions": "Des actions sont disponibles.",
+    "loadFailed": "Impossible de charger ces fiches. Réessayez."
   }
 }

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { check, index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { check, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 const created = () => text('created_at').notNull()
 const base = () => ({ id: text('id').primaryKey().notNull(), createdAt: created() })
@@ -91,3 +91,15 @@ export const history = sqliteTable('schema_migrations', {
   version: integer('version').primaryKey().notNull(), name: text('name').notNull(),
   appliedAt: text('applied_at').notNull(), appVersion: text('app_version').notNull(),
 })
+
+export const creationKeys = sqliteTable('creation_keys', {
+  householdId: household(), scope: text('scope', { enum: ['grinder', 'bag'] }).notNull(),
+  key: text('key').notNull(), outcome: text('outcome', { enum: ['created', 'refused'] }).notNull(),
+  // No record FK. A replay must distinguish a deletion from a new submission.
+  recordId: text('record_id'), createdAt: created(),
+}, t => [
+  primaryKey({ columns: [t.householdId, t.scope, t.key] }),
+  check('scope', sql`${t.scope} IN ('grinder', 'bag')`),
+  check('outcome', sql`${t.outcome} IN ('created', 'refused')`),
+  check('result', sql`(${t.outcome} = 'created') = (${t.recordId} IS NOT NULL)`),
+])

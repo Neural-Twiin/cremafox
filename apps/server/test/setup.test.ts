@@ -180,7 +180,7 @@ test('AC16,16a version is storage-independent, production build replaces stale m
   for (const DATA_DIR of [undefined, '/sys', dir]) {
     const result = run(join(root,'dist/cli.js'), dir, ['--version'], '', { DATA_DIR, PORT: 'bad', SESSION_SECRET: undefined })
     expect(result.status).toBe(0)
-    expect(result.stdout).toBe('crema-fox 0.1.0 schema 1\n')
+    expect(result.stdout).toBe('crema-fox 0.1.0 schema ' + prod.length + '\n')
     expect(result.stderr).toBe('')
   }
   expect(readdirSync(dir)).toEqual([])
