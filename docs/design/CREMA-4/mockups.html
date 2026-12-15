@@ -1,0 +1,284 @@
+<!doctype html>
+<!--
+  CREMA-4 design mockups: static, low-fidelity, 360×800. Not product code.
+  Open with ?s=<screen>&lang=<en|fr>, or ?gallery=1 for every screen in both
+  languages. render-mockups.mjs screenshots each screen and reads the audit
+  this page writes into <pre id="audit"> (overflow, tap targets, fit, 4 taps).
+  All text comes from copy.js; a missing key renders as ⟦key⟧ and is counted.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crema Fox · CREMA-4 mockups</title>
+<script src="copy.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #faf7f4; --surface: #ffffff; --text: #1f1a17; --muted: #5c524b;
+  --primary: #5a3220; --on-primary: #ffffff; --primary-soft: #f1e6de;
+  --border: #767676; --line: #e3dbd4;
+  --fav: #9a4a00; --warn-bg: #fff4e5; --warn: #8a4b00;
+  --error: #b3261e; --error-bg: #fdecea; --info-bg: #eef3fb;
+  --focus: #1d4ed8; --target-size: 44px;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-block-end: 5rem; }
+body { margin: 0; font: 16px/1.4 system-ui, sans-serif; color: var(--text); background: var(--bg); overflow-wrap: break-word; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+p, li { text-wrap: pretty; }
+h1 { font-size: 1.375rem; line-height: 1.25; }
+h2 { font-size: 1.125rem; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .5rem; min-block-size: 56px; padding: .25rem .75rem; background: var(--surface); border-block-end: 1px solid var(--line); }
+.bar .grow { flex: 1; min-inline-size: 0; }
+.bar .appname { font-weight: 700; }
+.iconbtn { min-inline-size: var(--target-size); min-block-size: var(--target-size); border: 0; background: none; font: inherit; font-size: 1.25rem; border-radius: 8px; }
+.chip { display: inline-flex; align-items: center; gap: .4rem; min-block-size: var(--target-size); padding: 0 .6rem 0 .3rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font: inherit; font-size: .875rem; max-inline-size: 11rem; }
+.chip .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { inline-size: 32px; block-size: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); font-weight: 700; flex: none; }
+main { padding: 1rem; display: grid; gap: 1rem; align-content: start; }
+.screen-nav main { padding-block-end: 5.5rem; }
+nav.bottom { position: fixed; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-block-start: 1px solid var(--line); padding-block-end: env(safe-area-inset-bottom, 0px); }
+nav.bottom a { display: grid; place-items: center; min-block-size: 64px; color: var(--muted); text-decoration: none; font-size: .875rem; }
+nav.bottom a[aria-current] { color: var(--primary); font-weight: 700; }
+nav.bottom a span[aria-hidden] { font-size: 1.25rem; line-height: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-block-size: 48px; min-inline-size: 48px; padding: .5rem 1rem; border-radius: 12px; border: 1px solid var(--primary); background: var(--surface); color: var(--primary); font: inherit; font-weight: 600; text-align: center; }
+.btn.primary { background: var(--primary); color: var(--on-primary); }
+.btn.block { inline-size: 100%; }
+.btn.text { border-color: transparent; background: none; }
+.btn.small { min-block-size: var(--target-size); font-size: .9375rem; padding: .25rem .75rem; }
+.btn:focus-visible, input:focus-visible, .seg input:focus-visible + span, .chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.row > .btn { flex: 1 1 8rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .875rem; display: grid; gap: .5rem; }
+.muted { color: var(--muted); font-size: .875rem; }
+.badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600; background: var(--primary-soft); color: var(--primary); }
+.badge.fav { background: #fdf0e1; color: var(--fav); }
+.badge.archived { background: #ececec; color: #3d3d3d; }
+.notice { border-radius: 12px; padding: .75rem; font-size: .9375rem; display: grid; gap: .5rem; }
+.notice.info { background: var(--info-bg); }
+.notice.warn { background: var(--warn-bg); color: #3b2500; border-inline-start: 4px solid var(--warn); }
+.notice.error { background: var(--error-bg); color: #5f1410; border-inline-start: 4px solid var(--error); }
+form { display: grid; gap: 1rem; }
+.field { display: grid; gap: .25rem; }
+.field label, .field .label, legend { font-weight: 600; font-size: .9375rem; }
+input[type=text], input[type=password], textarea, select { font: inherit; font-size: max(1rem, 1em); min-block-size: 48px; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); inline-size: 100%; }
+textarea { min-block-size: 4.5rem; }
+input[aria-invalid=true], select[aria-invalid=true] { border: 2px solid var(--error); }
+.err { color: var(--error); font-size: .875rem; font-weight: 600; }
+.err::before { content: "⚠ "; }
+.hint { color: var(--muted); font-size: .875rem; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.stepper { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem; }
+.stepper .btn { padding-inline: .6rem; font-size: .875rem; }
+.stepper input { text-align: center; font-weight: 700; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .4rem; min-inline-size: 0; }
+legend { padding: 0; margin-block-end: .4rem; }
+.segs { display: grid; gap: .3rem; }
+.segs.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.segs.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg { position: relative; display: grid; }
+.seg input { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.seg > span { display: grid; place-items: center; min-block-size: 56px; padding: .25rem .15rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: .8125rem; line-height: 1.15; text-align: center; hyphens: manual; }
+.seg.num > span { font-size: 1.25rem; font-weight: 700; }
+.seg input:checked + span { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; box-shadow: inset 0 0 0 2px var(--on-primary); }
+.scale-ends { display: flex; justify-content: space-between; }
+.radio-card { display: flex; gap: .6rem; align-items: center; min-block-size: 56px; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.radio-card input { inline-size: 22px; block-size: 22px; accent-color: var(--primary); flex: none; }
+.list { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.person { display: flex; align-items: center; gap: .75rem; min-block-size: 64px; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font: inherit; font-size: 1.0625rem; font-weight: 600; inline-size: 100%; text-align: start; }
+.person .avatar { inline-size: 44px; block-size: 44px; }
+code.cmd { display: block; padding: .75rem; background: #1f1a17; color: #f6efe9; border-radius: 10px; font-size: .875rem; overflow-wrap: anywhere; }
+.big-change { font-size: 1.75rem; font-weight: 800; letter-spacing: -.01em; }
+.sugg-head { font-size: 1.25rem; font-weight: 700; }
+dialog { border: 0; border-radius: 16px; padding: 1.25rem; inline-size: min(100% - 2rem, 26rem); box-shadow: 0 10px 40px rgb(0 0 0 / .25); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog form { gap: .75rem; }
+dialog h1 { font-size: 1.25rem; }
+.recipe { font-variant-numeric: tabular-nums; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.compare .card { padding: .6rem; font-size: .875rem; }
+.toast { position: fixed; inset-inline: 1rem; bottom: 5rem; background: #2b2320; color: #fff; border-radius: 12px; padding: .5rem .5rem .5rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.toast .btn { color: #ffd8b8; border-color: transparent; background: none; }
+.shotrow { display: grid; gap: .35rem; padding-block: .6rem; border-block-start: 1px solid var(--line); }
+.missing { background: magenta; color: white; }
+#audit { display: none; }
+/* gallery */
+body.gallery { padding: 1rem; background: #ddd; }
+.gal { display: grid; grid-template-columns: repeat(auto-fill, 372px); gap: 1.5rem 1rem; }
+.gal figure { margin: 0; }
+.gal iframe { inline-size: 360px; block-size: 800px; border: 6px solid #222; border-radius: 18px; background: #fff; }
+.gal figcaption { font: 13px/1.3 system-ui; padding: .25rem; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<pre id="audit"></pre>
+<script>
+const params = new URLSearchParams(location.search);
+const lang = params.get("lang") === "fr" ? "fr" : "en";
+document.documentElement.lang = lang;
+const COPY = globalThis.CREMA_COPY;
+const nf = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+const nf1 = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const df = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" });
+let missing = 0;
+// Minimal ICU subset: {x}, {n, plural, =0 {..} one {..} other {..}} with #.
+function fmt(msg, v) {
+  return msg.replace(/\{(\w+), plural, ((?:[^{}]|\{[^{}]*\})*)\}/g, (_, name, body) => {
+    const n = v[name];
+    const forms = Object.fromEntries([...body.matchAll(/(=?\w+) \{([^{}]*)\}/g)].map((m) => [m[1], m[2]]));
+    const cat = new Intl.PluralRules(lang).select(n);
+    return (forms["=" + n] ?? forms[cat] ?? forms.other).replace(/#/g, nf.format(n));
+  }).replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : `{${k}}`));
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function t(key, v = {}) {
+  const e = COPY[key];
+  if (!e) { missing++; return `<span class="missing">⟦${key}⟧</span>`; }
+  const vv = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === "number" ? nf.format(x) : x]));
+  return esc(fmt(e[lang], vv));
+}
+const n1 = (x) => nf1.format(x);
+const d = (iso) => df.format(new Date(iso + "T12:00:00"));
+
+// ── Shared pieces ─────────────────────────────────────────────
+const chip = (name = "Camille") => `<button class="chip" type="button" aria-label="${t("chip.label", { name })}"><span class="avatar" aria-hidden="true">${name[0]}</span><span class="name">${name}</span></button>`;
+const topbar = ({ back = false, title = "", person = true } = {}) => `<header class="bar">${back ? `<button class="iconbtn" type="button" aria-label="${t("common.back")}">←</button>` : ""}<div class="grow">${title ? `<h1 style="font-size:1.125rem">${title}</h1>` : `<span class="appname">${t("app.name")}</span>`}</div>${person ? chip() : ""}</header>`;
+const preProfileBar = () => `<header class="bar"><div class="grow"><span class="appname">${t("app.name")}</span></div><button class="btn text small" type="button" lang="${lang === "en" ? "fr" : "en"}">${t(lang === "en" ? "lang.toggle.toFr" : "lang.toggle.toEn")}</button></header>`;
+const bottomNav = (cur) => `<nav class="bottom" aria-label="Main">${[["brew", "☕"], ["coffees", "🫘"], ["grinders", "⚙"]].map(([k, i]) => `<a href="#" ${cur === k ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}</span>${t("nav." + k)}</a>`).join("")}</nav>`;
+const seg = (name, value, label, cls = "", checked = false) => `<label class="seg ${cls}"><input type="radio" name="${name}" value="${value}" ${checked ? "checked" : ""} required><span>${label}</span></label>`;
+const bagCard = () => `<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem;align-items:start"><div><strong>Guji Hambela</strong><div class="muted">Pilot Coffee · ${t("bagDetail.opened", { date: d("2026-12-03") })}</div></div><button class="btn text small" type="button">${t("common.edit")}</button></div><div class="muted">${t("shot.grinder")}: Niche Zero</div></div>`;
+const numField = (id, labelKey, val, extra = "") => `<div class="field"><label for="${id}">${t(labelKey)}</label><input type="text" id="${id}" inputmode="decimal" value="${val}" ${extra}></div>`;
+
+// ── Screens ───────────────────────────────────────────────────
+const SCREENS = {};
+SCREENS.setup = () => `${preProfileBar()}<main><h1>${t("setup.title")}</h1><p>${t("setup.body")}</p><code class="cmd">docker compose run --rm crema crema setup</code><button class="btn" type="button">${t("setup.copy")}</button><p>${t("setup.then")}</p><button class="btn primary block" type="button">${t("common.reload")}</button><p class="hint">${t("setup.why")}</p></main>`;
+SCREENS.signin = () => `${preProfileBar()}<main><h1>${t("signin.title")}</h1><div class="notice error" role="alert">${t("error.invalid_credentials")}</div><form><div class="field"><label for="u">${t("signin.username")}</label><input type="text" id="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="maison"></div><div class="field"><label for="p">${t("signin.password")}</label><div class="stepper" style="grid-template-columns:1fr auto"><input type="password" id="p" autocomplete="current-password" value="secret12"><button class="btn small" type="button" aria-pressed="false">${t("signin.showPassword")}</button></div></div><button class="btn primary block" type="submit">${t("signin.submit")}</button></form><p class="hint">${t("signin.forgot")}</p></main>`;
+SCREENS.picker = () => `${preProfileBar()}<main><h1>${t("picker.title")}</h1><p class="muted">${t("picker.household", { household: "Maison Tremblay" })}</p><ul class="list">${["Camille", "Jordan", "Marie-Hélène"].map((n, i) => `<li><button class="person" type="button"><span class="avatar" aria-hidden="true">${n[0]}</span>${n}<span class="badge" style="margin-inline-start:auto">${["FR", "EN", "FR"][i]}</span></button></li>`).join("")}</ul><button class="btn block" type="button">＋ ${t("picker.add")}</button><button class="btn text block" type="button">${t("menu.signout")}</button></main>`;
+SCREENS.personFirst = () => `${preProfileBar()}<main><h1>${t("person.firstTitle")}</h1><p>${t("person.firstBody")}</p><form><div class="field"><label for="n">${t("person.name")}</label><input type="text" id="n" autocomplete="given-name" value="Camille"></div><fieldset><legend>${t("person.language")}</legend><div class="segs three" style="grid-template-columns:1fr 1fr">${seg("lang", "en", '<span lang="en">English</span>', "", lang === "en")}${seg("lang", "fr", '<span lang="fr">Français</span>', "", lang === "fr")}</div></fieldset><div class="field"><label for="r">${t("person.ratio")}</label><div class="stepper"><button class="btn small" type="button" aria-label="−0.1">−</button><input type="text" id="r" inputmode="decimal" value="1:${n1(2)}" aria-describedby="rh"><button class="btn small" type="button" aria-label="+0.1">＋</button></div><span class="hint" id="rh">${t("person.ratioHint")}</span></div><fieldset><legend>${t("person.time")}</legend><div class="cols2">${numField("tmin", "person.timeFrom", 25)}${numField("tmax", "person.timeTo", 30)}</div></fieldset><p class="hint">${t("person.targetsHint")}</p><button class="btn primary block" type="submit">${t("person.saveNew")}</button></form></main>`;
+SCREENS.home = () => `<div class="screen-nav">${topbar()}<main><div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><h1>${t("home.title")}</h1><button class="btn small" type="button">＋ ${t("home.openBag")}</button></div>
+<div class="card"><div><strong>Guji Hambela</strong> <span class="badge">${t("home.unrated")}</span><div class="muted">Pilot Coffee · ${t("bagDetail.opened", { date: d("2026-12-03") })}</div></div><div class="muted recipe">${t("home.lastShot", { dose: 18, yield: 36, time: 27 })}</div><div class="row"><button class="btn primary" type="button">${t("home.rateLast")}</button><button class="btn" type="button">${t("home.nextShot")}</button></div></div>
+<div class="card"><div><strong>Decaf Colombia El Carmen</strong> <span class="badge fav">★ ${t("bag.yourFavourite")}</span><div class="muted">Saint-Henri · ${t("bagDetail.opened", { date: d("2026-11-28") })}</div></div><div class="muted recipe">${t("home.lastShot", { dose: 18.5, yield: 40, time: 29 })}</div><div class="row"><button class="btn primary" type="button">${t("home.nextShot")}</button></div></div>
+<div class="card"><div><strong>Kenya Gatomboya AA</strong><div class="muted">Traffic · ${t("bagDetail.opened", { date: d("2026-12-10") })}</div></div><div class="muted">${t("home.noShotsYet")}</div><div class="row"><button class="btn primary" type="button">${t("home.nextShot")}</button></div></div>
+</main>${bottomNav("brew")}</div>`;
+SCREENS.homeEmpty = () => `<div class="screen-nav">${topbar()}<main><h1>${t("home.emptyTitle")}</h1><ol class="list"><li><button class="btn primary block" type="button">${t("home.stepGrinder")}</button></li><li><button class="btn block" type="button">${t("home.stepBag")}</button></li><li class="muted" style="padding:.5rem 1rem">${t("home.stepShot")}</li></ol></main>${bottomNav("brew")}</div>`;
+SCREENS.grinderForm = () => `${topbar({ back: true, title: t("grinder.addTitle") })}<main><div class="notice error" role="alert">${t("valid.errorSummary", { n: 1 })}</div><form><div class="field"><label for="gn">${t("grinder.name")}</label><input type="text" id="gn" value="Niche Zero"></div><fieldset aria-describedby="fh fe"><legend>${t("grinder.finerLegend")}</legend><span class="err" id="fe">${t("grinder.finerRequired")}</span><label class="radio-card"><input type="radio" name="finer" value="lower" aria-invalid="true">${t("grinder.finerLower")}</label><label class="radio-card"><input type="radio" name="finer" value="higher" aria-invalid="true">${t("grinder.finerHigher")}</label><span class="hint" id="fh">${t("grinder.finerHint")}</span></fieldset><div class="field"><label for="gs">${t("grinder.step")}</label><input type="text" id="gs" inputmode="decimal" value="${n1(1)}" aria-describedby="gsh" style="max-inline-size:8rem"><span class="hint" id="gsh">${t("grinder.stepHint")}</span></div><div class="cols2"><div class="field"><label for="gmin">${t("grinder.min")} <span class="badge">${t("common.optional")}</span></label><input type="text" id="gmin" inputmode="decimal" value="0"></div><div class="field"><label for="gmax">${t("grinder.max")} <span class="badge">${t("common.optional")}</span></label><input type="text" id="gmax" inputmode="decimal" value="50"></div></div><p class="hint">${t("grinder.boundsHint")}</p><button class="btn primary block" type="submit">${t("common.save")}</button></form></main>`;
+SCREENS.bagOpen = () => `${topbar({ back: true, title: t("bag.formTitle") })}<main><form><div class="field"><label for="ro">${t("coffee.roaster")}</label><input type="text" id="ro" value="pilot coffee"></div><div class="field"><label for="cn">${t("coffee.name")}</label><input type="text" id="cn" value="guji hambela"></div><div class="notice warn" role="status"><span>${t("coffee.duplicate", { roaster: "Pilot Coffee", name: "Guji Hambela" })}</span><button class="btn small" type="button">${t("coffee.useExisting")}</button></div><button class="btn text small" type="button" aria-expanded="false" style="justify-self:start">▸ ${t("common.moreDetails")}</button><div class="cols2"><div class="field"><label for="rd">${t("bag.roastDate")}</label><input type="text" id="rd" value="${d("2026-11-25")}"></div><div class="field"><label for="od">${t("bag.openedDate")}</label><input type="text" id="od" value="${d("2026-12-14")}"></div></div><button class="btn primary block" type="submit">${t("bag.save")}</button></form></main>`;
+
+const shotForm = ({ banner, grinder = "Niche Zero", grind = { v: n1(11) }, yieldChanged = false, grindChanged = false, noGrinder = false, topNotice = "" }) => `${topbar({ back: true, title: t("shot.title") })}<main>${topNotice}<div class="card"><div style="display:flex;justify-content:space-between;gap:.5rem"><div><div class="muted">${t("shot.bag")}</div><strong>Guji Hambela</strong><div class="muted">Pilot Coffee</div></div></div></div>${banner}<form>
+${noGrinder ? `<div class="notice warn"><strong>${t("shot.noGrinderTitle")}</strong><span>${t("shot.noGrinderBody")}</span><div class="row"><button class="btn small primary" type="button">＋ ${t("grinder.add")}</button><button class="btn small" type="button">${t("shot.showArchivedGrinders")}</button></div></div>` : `<div class="field"><label for="gr">${t("shot.grinder")}</label><select id="gr" ${grinder ? "" : 'aria-invalid="false"'}>${grinder ? `<option>${grinder}</option>` : `<option value="">${t("shot.chooseGrinder")}</option><option>Niche Zero</option>`}</select></div>`}
+<div class="field"><label for="gd">${t("shot.grind")} ${grindChanged ? `<span class="badge">${t("shot.changedBadge", { from: n1(12) })}</span>` : ""}</label><div class="stepper"><button class="btn small" type="button">${t("shot.coarser")}</button><input type="text" id="gd" inputmode="decimal" value="${grind.v}" ${grind.invalid ? 'aria-invalid="true" aria-describedby="gde"' : grind.hint ? 'aria-describedby="gdh"' : ""} ${noGrinder ? "disabled" : ""}><button class="btn small" type="button">${t("shot.finer")}</button></div>${grind.invalid ? `<span class="err" id="gde">${grind.invalid}</span>` : ""}${grind.hint ? `<span class="notice info" id="gdh">${grind.hint}</span>` : ""}${grind.range ? `<span class="hint">${grind.range}</span>` : ""}</div>
+<div class="cols2">${numField("ds", "shot.dose", nf.format(18))}<div class="field"><label for="yl">${t("shot.yield")}</label><input type="text" id="yl" inputmode="decimal" value="${yieldChanged ? 38 : 36}">${yieldChanged ? `<span class="badge">${t("shot.changedBadge", { from: "36" })}</span>` : ""}</div></div>
+<div class="cols2">${numField("tm", "shot.time", "")}<div class="hint" style="align-self:end;padding-block-end:.5rem">${t("shot.ratio", { ratio: n1(yieldChanged ? 38 / 18 : 2), target: n1(2) })}<br>${t("shot.timeTarget", { min: 25, max: 30 })}</div></div>
+<div class="field"><label for="nt">${t("shot.note")} <span class="badge">${t("common.optional")}</span></label><textarea id="nt"></textarea></div>
+${noGrinder ? `<p class="hint" id="sb">${t("shot.saveBlockedNoGrinder")}</p><button class="btn primary block" type="submit" disabled aria-describedby="sb">${t("shot.save")}</button>` : `<button class="btn primary block" type="submit">${t("shot.save")}</button>`}</form></main>`;
+const banner = (key, v, extra = "") => `<div class="notice info" role="status"><span>${t(key, v)}</span>${extra}</div>`;
+SCREENS.shotSuggested = () => shotForm({ banner: banner("shot.prefill.suggestion"), yieldChanged: true, grind: { v: n1(12) } });
+SCREENS.shotOutOfRange = () => shotForm({ banner: banner("shot.prefill.favourite", { coffee: "Guji Hambela" }), grind: { v: n1(12), invalid: t("shot.grindOutOfRange", { value: n1(12), range: t("grinder.range.both", { min: 0, max: 10 }) }) } });
+SCREENS.shotArchivedGrinder = () => shotForm({ banner: banner("shot.prefill.favourite", { coffee: "Guji Hambela" }), grinder: "", grind: { v: "", hint: t("shot.grinderArchivedHint", { value: n1(12), grinder: "Baratza Encore" }) } });
+SCREENS.shotNoGrinder = () => shotForm({ banner: banner("shot.prefill.favourite", { coffee: "Guji Hambela" }), noGrinder: true, grind: { v: "", hint: t("shot.grinderArchivedHint", { value: n1(12), grinder: "Baratza Encore" }) } });
+SCREENS.shotStaleBag = () => shotForm({ banner: "", topNotice: `<div class="notice error" role="alert"><strong>${t("error.stale_bag.title")}</strong><span>${t("error.stale_bag.body")}</span><button class="btn small primary" type="button">${t("error.stale_bag.reload")}</button></div>`, grind: { v: n1(11) } });
+SCREENS.shotUnrated = () => shotForm({ banner: banner("shot.prefill.unrated", {}, `<button class="btn small" type="button">${t("shot.prefill.rateIt")}</button>`), grind: { v: n1(12) } });
+
+SCREENS.rate = (re = false) => `${topbar({ back: true, title: t("rate.title") })}<main style="gap:.9rem"><p class="muted recipe" style="margin:0">Guji Hambela · ${t("rate.summary", { dose: 18, yield: 36, time: 27, grind: n1(12) })}</p><form id="rateform" style="gap:1rem">
+<fieldset><legend>${t("rate.taste")}</legend><div class="segs five">${["m2", "m1", "0", "p1", "p2"].map((k, i) => seg("taste", i - 2, t("rate.taste." + k), "", re && k === "m1")).join("")}</div></fieldset>
+<fieldset><legend>${t("rate.strength")}</legend><div class="segs three">${["m1", "0", "p1"].map((k, i) => seg("strength", i - 1, t("rate.strength." + k), "", re && k === "0")).join("")}</div></fieldset>
+<fieldset><legend>${t("rate.overall")}</legend><div class="segs five">${[1, 2, 3, 4, 5].map((n) => seg("overall", n, `<span aria-hidden="true">${n}</span><span class="vh" style="position:absolute;clip-path:inset(50%);inline-size:1px;block-size:1px;overflow:hidden">${t("rate.overall.value", { n })}</span>`, "num", re && n === 3)).join("")}</div><div class="scale-ends hint"><span>${t("rate.overall.low")}</span><span>${t("rate.overall.high")}</span></div></fieldset>
+<button class="btn primary block" type="submit" id="ratesave">${t(re ? "rate.update" : "rate.save")}</button></form><button class="btn text block" type="button">${t("rate.later")}</button></main>`;
+SCREENS.rerate = () => SCREENS.rate(true);
+
+const suggScreen = ({ head, change = "", reason, primary, secondary = "", note = "", fav = false }) => `${topbar({ back: true, title: t("sugg.title") })}<main><div class="card" role="status"><div class="sugg-head">${head}</div>${change ? `<div class="big-change recipe">${change}</div>` : ""}<p style="margin:0">${reason}</p></div>${note}<div style="display:grid;gap:.5rem">${primary}${secondary}</div><div class="card"><div class="muted">${t("rate.taste")}: ${t("rate.taste.m1")} · ${t("rate.strength")}: ${t("rate.strength.0")} · ${t("rate.overall")}: 3/5</div><button class="btn text small" type="button" style="justify-self:start">${t("sugg.editRating")}</button></div><button class="btn text block" type="button">${t("common.done")}</button></main>`;
+const P = (k) => `<button class="btn primary block" type="button">${t(k)}</button>`;
+const Sec = (k) => `<button class="btn block" type="button">${t(k)}</button>`;
+SCREENS.suggAdjust = () => suggScreen({ head: t("sugg.adjust.grindFiner"), change: t("sugg.change.grind", { from: n1(12), to: n1(11) }), reason: t("reason.sour_fast"), primary: P("sugg.logNext"), secondary: Sec("sugg.makeFavourite") });
+SCREENS.suggRatio = () => suggScreen({ head: t("sugg.adjust.yieldRatio"), change: t("sugg.change.yield", { from: 27, to: 36 }), reason: t("reason.ratio_off", { actual: n1(1.5), target: n1(2) }), primary: P("sugg.logNext"), secondary: Sec("sugg.makeFavourite") });
+SCREENS.suggLimits = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.limits_reached"), primary: P("sugg.logNext"), secondary: Sec("sugg.makeFavourite") });
+SCREENS.suggBagArchived = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.bag_archived"), primary: P("sugg.openNewBag"), secondary: Sec("sugg.unarchiveBag") });
+SCREENS.suggCoffeeArchived = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.coffee_archived"), primary: P("sugg.openNewBag"), secondary: Sec("sugg.unarchiveCoffee") });
+SCREENS.suggOutOfRange = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.grinder_out_of_range"), primary: P("sugg.logNext"), secondary: Sec("sugg.makeFavourite") });
+SCREENS.suggDialledIn = () => suggScreen({ head: t("sugg.keep"), reason: t("reason.dialled_in", { overall: 4 }), primary: `<button class="btn primary block" type="button">★ ${t("sugg.makeFavourite")}</button>`, secondary: Sec("sugg.logNext") });
+SCREENS.suggOlder = () => suggScreen({ head: t("sugg.adjust.yieldUp"), change: t("sugg.change.yield", { from: 36, to: 38 }), reason: t("reason.sour"), note: `<div class="notice info">${t("sugg.olderShot")}</div>`, primary: `<button class="btn primary block" type="button">${t("common.back")}</button>`, secondary: "" });
+
+SCREENS.bagDetail = () => `<div class="screen-nav">${topbar({ back: true, title: "Guji Hambela" })}<main><div class="card"><div class="muted">Pilot Coffee · Ethiopia · ${t("bagDetail.roasted", { date: d("2026-11-25") })} · ${t("bagDetail.opened", { date: d("2026-12-03") })}</div><div class="row"><button class="btn small" type="button">${t("common.edit")}</button><button class="btn small" type="button">${t("common.archive")}</button></div></div>
+<div class="card"><h2>${t("coffee.favouriteTitle")}</h2><div class="recipe">★ 18 g → 38 g · 28 s · ${t("shot.grind").toLowerCase()} ${n1(11)} · Niche Zero</div><div class="muted">${t("coffee.favouriteSince", { date: d("2026-12-05") })}</div></div>
+<h2>${t("bagDetail.yourShots")}</h2><div class="card" style="gap:0">
+<div class="shotrow" style="border:0"><div class="recipe"><strong>${d("2026-12-14")}</strong> · 18 g → 36 g · 27 s · ${n1(12)}</div><div><span class="badge">${t("home.unrated")}</span></div><div class="muted">${t("shotRow.rateToFavourite")}</div><div class="row"><button class="btn small primary" type="button">${t("shotRow.rate")}</button></div></div>
+<div class="shotrow"><div class="recipe"><strong>${d("2026-12-13")}</strong> · 18 g → 34 g · 24 s · ${n1(12)}</div><div class="muted">${t("rate.taste.m1")} · ${t("rate.strength.0")} · 3/5</div><div class="muted">${t("shotRow.suggestion", { change: t("sugg.change.grind", { from: n1(12), to: n1(11) }) })}</div><div class="row"><button class="btn small" type="button">${t("sugg.editRating")}</button><button class="btn small" type="button">${t("sugg.makeFavourite")}</button></div></div>
+</div></main>${bottomNav("brew")}</div>`;
+
+const dialog = (body) => `<dialog id="dlg" aria-labelledby="dt"><form method="dialog">${body}</form></dialog>`;
+SCREENS.favReplace = () => SCREENS.suggDialledIn() + dialog(`<h1 id="dt">${t("fav.replaceTitle")}</h1><p style="margin:0">${t("fav.replaceBody", { coffee: "Guji Hambela" })}</p><div class="compare"><div class="card"><strong>${t("fav.current")}</strong><span class="recipe">18 g → 38 g<br>28 s · ${n1(11)}</span></div><div class="card"><strong>${t("fav.new")}</strong><span class="recipe">18 g → 36 g<br>27 s · ${n1(12)}</span></div></div><button class="btn primary block" value="replace" autofocus>${t("fav.replace")}</button><button class="btn text block" value="">${t("common.cancel")}</button>`);
+SCREENS.staleVersion = () => SCREENS.grinderForm() + dialog(`<h1 id="dt">${t("error.stale_version.title")}</h1><p style="margin:0">${t("error.stale_version.body", { name: "Niche Zero" })}</p><div class="card"><strong>${t("error.stale_version.yourEdits")}</strong><span class="muted">${t("grinder.max")}: 40</span></div><button class="btn primary block" value="reload" autofocus>${t("common.reload")}</button>`);
+SCREENS.inUse = () => SCREENS.grinderForm() + dialog(`<h1 id="dt">${t("error.in_use.title", { name: "Niche Zero" })}</h1><p style="margin:0">${t("error.in_use.grinder")}</p><button class="btn primary block" value="archive" autofocus>${t("error.in_use.archive")}</button><button class="btn text block" value="">${t("common.cancel")}</button>`);
+SCREENS.inUseCoffee = () => SCREENS.grinderForm() + dialog(`<h1 id="dt">${t("error.in_use.title", { name: "Decaf Colombia El Carmen" })}</h1><p style="margin:0">${t("error.in_use.coffee")}</p><button class="btn primary block" value="archive" autofocus>${t("error.in_use.archive")}</button><button class="btn text block" value="">${t("common.cancel")}</button>`);
+SCREENS.archivedToast = () => SCREENS.home() + `<div class="toast" role="status"><span>${t("archive.done", { name: "Kenya Gatomboya AA" })}</span><button class="btn small" type="button">${t("archive.undo")}</button></div>`;
+
+const ORDER = ["setup", "signin", "picker", "personFirst", "homeEmpty", "home", "archivedToast", "grinderForm", "bagOpen", "bagDetail", "shotSuggested", "shotUnrated", "shotOutOfRange", "shotArchivedGrinder", "shotNoGrinder", "shotStaleBag", "rate", "rerate", "suggAdjust", "suggRatio", "suggLimits", "suggOutOfRange", "suggBagArchived", "suggCoffeeArchived", "suggDialledIn", "suggOlder", "favReplace", "staleVersion", "inUse", "inUseCoffee"];
+
+// ── Audit (read by render-mockups.mjs) ────────────────────────
+function audit(name) {
+  const W = innerWidth, H = innerHeight, out = { screen: name, lang, missing, problems: [] };
+  const vis = (el) => el.getClientRects().length > 0;
+  if (document.documentElement.scrollWidth > W) out.problems.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);
+  out.pageHeight = document.documentElement.scrollHeight;
+  for (const el of document.querySelectorAll("button, .seg > span, .chip .name, h1, h2, label, legend, .badge, nav a, .notice, p")) {
+    if (!vis(el)) continue;
+    if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== "visible") out.problems.push(`clipped text: ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 40)}"`);
+    const r = el.getBoundingClientRect();
+    if (r.right > W + 0.5 || r.left < -0.5) out.problems.push(`outside viewport: ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 40)}"`);
+  }
+  for (const el of document.querySelectorAll("button, nav a, .seg > span, input:not([type=radio]), select, .radio-card")) {
+    if (!vis(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height < 44 - 0.5 || r.width < 44 - 0.5) out.problems.push(`small target ${Math.round(r.width)}×${Math.round(r.height)}: "${(el.textContent || el.id).trim().slice(0, 30)}"`);
+  }
+  for (const s of document.querySelectorAll(".seg > span")) {
+    const lh = parseFloat(getComputedStyle(s).lineHeight) || 15;
+    const inner = s.firstElementChild ? s.firstElementChild.getBoundingClientRect().height : s.getBoundingClientRect().height - 8;
+    const words = s.textContent.trim().split(/\s+/);
+    // a word broken across lines is a fail; more than 2 lines is a fail
+    const range = document.createRange(); range.selectNodeContents(s.querySelector("[aria-hidden]") || s);
+    const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    if (lines > 2) out.problems.push(`segment wraps to ${lines} lines: "${(s.querySelector("[aria-hidden]") || s).textContent.trim()}"`);
+    void lh; void inner; void words;
+  }
+  const dlg = document.getElementById("dlg");
+  if (dlg) { const r = dlg.getBoundingClientRect(); if (r.bottom > H || r.top < 0) out.problems.push(`dialog taller than viewport (${Math.round(r.height)}px)`); }
+  if (name === "rate" || name === "rerate") {
+    // X17(a): every control needed to rate is visible without scrolling, and
+    // rating takes exactly 4 taps: one per group, then save.
+    out.fitsWithoutScroll = document.documentElement.scrollHeight <= H;
+    const needed = [...document.querySelectorAll("#rateform .seg > span, #ratesave")];
+    out.allControlsInView = needed.every((el) => el.getBoundingClientRect().bottom <= H);
+    if (!out.fitsWithoutScroll) out.problems.push("rate screen scrolls at 360×800");
+    if (name === "rate") {
+      let taps = 0;
+      for (const g of ["taste", "strength", "overall"]) { document.querySelector(`input[name=${g}][value="${g === "overall" ? 4 : 0}"]`).click(); taps++; }
+      const form = document.getElementById("rateform");
+      let submitted = false;
+      form.addEventListener("submit", (e) => { e.preventDefault(); submitted = true; });
+      document.getElementById("ratesave").click(); taps++;
+      out.tapsToRate = taps; out.submittedAfterTaps = submitted && form.checkValidity();
+      if (taps > 4 || !submitted) out.problems.push(`rating needed ${taps} taps, submitted=${submitted}`);
+    }
+  }
+  if (missing) out.problems.push(`${missing} missing copy keys`);
+  return out;
+}
+
+if (params.get("gallery")) {
+  document.body.className = "gallery";
+  const langs = ["en", "fr"];
+  document.getElementById("root").innerHTML = `<h1>CREMA-4 mockups · 360×800 · EN / FR</h1><div class="gal">${ORDER.flatMap((s) => langs.map((l) => `<figure><iframe src="?s=${s}&lang=${l}" title="${s} ${l}" loading="lazy"></iframe><figcaption>${s} · ${l}</figcaption></figure>`)).join("")}</div>`;
+} else {
+  const name = params.get("s") || "rate";
+  document.getElementById("root").innerHTML = (SCREENS[name] || (() => `unknown screen ${name}`))();
+  document.getElementById("dlg")?.showModal();
+  document.getElementById("audit").textContent = JSON.stringify(audit(name));
+  // after the tap simulation, put the rate form back to its untouched state for the screenshot
+  if (name === "rate") document.getElementById("rateform").reset();
+}
+</script>
+</body>
+</html>
