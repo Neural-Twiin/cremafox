@@ -7,6 +7,12 @@ import {
 import { deepFreeze, ratedShot } from '../arbitraries'
 import { keep } from './fixture'
 
+test('rated shot samples exercise every suggestion reason', () => {
+  const inputs = fc.sample(ratedShot, { seed: 1, numRuns: 5000 })
+  const reasons = new Set(inputs.map(input => suggestNext(input)?.reasonKey))
+  expect(reasons).toEqual(new Set([...KEEP_REASONS, ...ADJUST_REASONS]))
+})
+
 function property(name: string, check: (input: SuggestInput, decision: SuggestionDecision) => void) {
   test(name, () => {
     fc.assert(fc.property(ratedShot, input => {
@@ -41,7 +47,8 @@ property('historical shots always respect row E precedence', ({ grinder, bag, co
 })
 
 property('applied adjustments validate today and change exactly one field, never dose', ({ shot, grinder }, decision) => {
-  if (decision.kind !== 'adjust') return
+  // Count 1,000 applicable cases for each conditional property.
+  fc.pre(decision.kind === 'adjust')
   const next = applySuggestion(shot, decision)
   expect(validateShotRecipe(next, grinder).ok).toBe(true)
   const changed = (Object.keys(shot) as (keyof typeof shot)[]).filter(key => shot[key] !== next[key])
@@ -50,7 +57,7 @@ property('applied adjustments validate today and change exactly one field, never
 })
 
 property('adjustments move in the direction of their reason', ({ shot, grinder, targets }, decision) => {
-  if (decision.kind !== 'adjust') return
+  fc.pre(decision.kind === 'adjust')
   const { reasonKey, variable, from, to } = decision
   if (reasonKey === 'sour_fast' || reasonKey === 'bitter_slow') {
     expect(variable).toBe('grind')
@@ -89,7 +96,7 @@ test('deep-frozen inputs stay identical to the original snapshot', () => {
 })
 
 property('taste and strength yield changes stay in band and move by 0.1–2 g', ({ shot, targets }, decision) => {
-  if (decision.kind !== 'adjust' || !['sour', 'strong', 'weak', 'bitter'].includes(decision.reasonKey)) return
+  fc.pre(decision.kind === 'adjust' && ['sour', 'strong', 'weak', 'bitter'].includes(decision.reasonKey))
   const dose = Math.round(shot.doseG * 10)
   const ratio = Math.round(targets.targetRatio * 10)
   const after = Math.round(decision.to * 10)

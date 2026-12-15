@@ -3,7 +3,11 @@ import type { SuggestInput } from '../src/index'
 
 const integer = (min: number, max: number) => fc.integer({ min, max })
 const setting = integer(0, 100000).map(n => n / 100)
-const archive = fc.option(fc.constant('2026-01-01'), { nil: null, freq: 5 })
+// Three independent archive checks must all pass before an adjustment is possible.
+const archive = fc.oneof(
+  { weight: 10, arbitrary: fc.constant(null) },
+  { weight: 1, arbitrary: fc.constant('2026-01-01') },
+)
 const bounds = fc.record({ minSetting: fc.option(setting), maxSetting: fc.option(setting) })
   .filter(({ minSetting, maxSetting }) => minSetting === null || maxSetting === null || minSetting < maxSetting)
 

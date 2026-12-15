@@ -68,7 +68,7 @@ Run these commands from the repository root. Use Node 22 (the exact version in `
 | `pnpm manifests:check` | Check Apache-2.0 fields and production dependency specifiers | When editing any manifest |
 | `pnpm licenses:check` | Check production licences and owner approvals | After installing dependency changes |
 | `pnpm build` | Build the server and web bundles in their `dist/` directories | Before testing production bundles |
-| `pnpm check` | Run all seven checks above, from lint through build | Before every push |
+| `pnpm check` | Run lint, type checks, tests, i18n, manifest and licence checks, then build. Run coverage separately. | Before every push |
 | `docker build -t crema-fox:dev .` | Build the runtime image | Before container and browser tests |
 | `CREMA_IMAGE=crema-fox:dev pnpm test:container` | Inspect the image, test ports, health, assets and shutdown | After building the image |
 | `pnpm test:e2e:install` | Install Playwright Chromium | Before first use and after Playwright upgrades. On Linux with missing system libraries use `pnpm exec playwright install --with-deps chromium` with root access |
