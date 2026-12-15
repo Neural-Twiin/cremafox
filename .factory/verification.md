@@ -5,3 +5,7 @@ Use these steps to capture the Crema Fox app shell in English and French.
 1. **Let Docker choose the host port.** Ports 3000 and 3101 may already be in use on node-d. Add `-p 127.0.0.1::3000` to `docker run`. Set `container` to the container name or ID, then read the assigned address and port with `addr=$(docker port "$container" 3000/tcp)`.
 2. **Wait for the server.** The first request to `/healthz` after `docker run` can hit a connection reset. Run `curl --retry 15 --retry-all-errors --fail "http://$addr/healthz"` and wait for it to succeed.
 3. **Set the browser context locale before opening `http://$addr/`.** The shell uses the first entry in `navigator.languages`. Capture English in an `en-US` context and French in a separate `fr-FR` context.
+
+# Scratch clones
+
+**Keep scratch edits brief while a Builder is active.** ESLint 10 uses the config nearest each file, so a disposable clone under `.factory-tmp/` uses its own config. Running `pnpm lint` from the repository root still lints the clone.
