@@ -193,7 +193,12 @@ The update matches ID, household and version together. Both current and destinat
   - It ends by printing "start (or restart) the server". The docs say to run it before the first server start; a server already running in `setup_required` mode picks up the new DB only after a restart.
 - **Before setup:** the server runs without creating any DB file, `/healthz` reports `setup_required`, the web app shows a localised setup instruction screen, and `POST /api/auth/login` returns `not_set_up`.
 - **Public routes:** the session guard covers `/api/*`. Within it, only `POST /api/auth/login` is public; logout and everything else need a session. Outside it, `GET /healthz` and the static app shell and assets are public, so the sign-in and setup screens load (X11).
-- **After sign-in:** the profile picker. The first visit, with no people yet, goes straight to "add a person". Language and targets can be edited per person.
+- **After sign-in**, the session’s active profile takes precedence. Otherwise the app selects the last profile used on this device (`crema.lastPersonId`), even after sign-out. Without a matching profile it shows the picker, or Add a person for an empty household.
+  - Before a choice, including Switch person, the device language applies. Use `crema.deviceLanguage` if set, otherwise the first English or French browser language, then English. The active profile’s language applies immediately on selection or save.
+  - Creating and activating a profile are separate requests. If the reply is lost, an unconfirmed create is resolved by checking the server's people list; nothing is stored on the device. An unchanged retry uses the same in-memory creation key. Editing the payload or reloading starts a new attempt and can create a second profile. A failed activation retries selection alone.
+  - Selection uses the latest session revision. After a conflict or unclear result, read the session before offering another selection. Back from Switch person verifies the previous selection with a read.
+  - If a session expires, a sign-in dialog covers the mounted screen and keeps its draft. Sign-in reselects the bound profile on the shell or My settings, or the newly created ID during activation. The picker and unsaved Add forms have no binding. Saving again always takes an explicit action.
+  - Personal requests send the ID shown in this tab in `X-Crema-Person`. A mismatch after another tab switches profiles requires a reload. Neither profile is updated.
 - **Recovery:** `crema reset-password` (CLI) resets a forgotten login.
 - **Trade-off:** a web-based first-run wizard is friendlier, but an instance exposed before setup could be claimed by anyone. A CLI step keeps the operator in control. Revisit in M3 guided onboarding.
 

@@ -11,7 +11,23 @@
     "language": "Language",
     "ratio": "Target ratio (dose : yield)",
     "timeFrom": "From (s)",
-    "timeTo": "To (s)"
+    "timeTo": "To (s)",
+    "addTitle": "Add a person",
+    "firstTitle": "Who uses this machine?",
+    "firstBody": "Add yourself first. Everyone at home gets their own profile, language and taste targets.",
+    "editTitle": "My settings",
+    "ratioHint": "1:2 means 18 g of coffee gives 36 g in the cup.",
+    "time": "Target time",
+    "targetsHint": "Crema Fox uses your targets to suggest your next change. The defaults suit most espresso.",
+    "saveNew": "Add person",
+    "saved": "Settings saved",
+    "ratioPrefix": "1:",
+    "ratioDown": "Lower the ratio by {step, number}",
+    "ratioUp": "Raise the ratio by {step, number}",
+    "activateFailed": "{name} was added, but Crema Fox couldn’t switch to them. Try again.",
+    "createUnconfirmed": "We couldn’t confirm this was saved. Check the list.",
+    "checkListTitle": "People in this household",
+    "reloadList": "Reload the list"
   },
   "grinder": {
     "name": "Name",
@@ -66,6 +82,93 @@
     "decimals": "Use at most {max, plural, one {# decimal place} other {# decimal places}}.",
     "grinderMin": "Choose a grind setting of {min, number} or higher.",
     "grinderMax": "Choose a grind setting of {max, number} or lower.",
-    "grinderRange": "Choose a grind setting from {min, number} to {max, number}."
+    "grinderRange": "Choose a grind setting from {min, number} to {max, number}.",
+    "errorSummary": "{n, plural, one {Fix # field to save.} other {Fix # fields to save.}}"
+  },
+  "nav": {
+    "brew": "Brew",
+    "coffees": "Coffees",
+    "grinders": "Grinders"
+  },
+  "chip": {
+    "label": "Brewing as {name}",
+    "menu": "Profile menu"
+  },
+  "menu": {
+    "switch": "Switch person",
+    "settings": "My settings",
+    "signout": "Sign out"
+  },
+  "lang": {
+    "toggle.toFr": "Français",
+    "toggle.toEn": "English",
+    "badge.en": "EN",
+    "badge.fr": "FR"
+  },
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "delete": "Delete",
+    "archivedBadge": "Archived",
+    "optional": "optional",
+    "tryAgain": "Try again",
+    "reload": "Reload",
+    "done": "Done",
+    "showArchived": "Show archived",
+    "moreDetails": "More details"
+  },
+  "setup": {
+    "title": "Crema Fox isn’t set up yet",
+    "body": "Whoever installed Crema Fox runs this command once, on the server:",
+    "copy": "Copy command",
+    "copied": "Command copied",
+    "then": "Then restart the server and reload this page.",
+    "why": "Setup can’t be done from the browser, so nobody else can claim your household.",
+    "stillNotReady": "Still not set up. If you just ran the command, restart the server first.",
+    "copyFailed": "Copy the command manually on this device."
+  },
+  "signin": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "showPassword": "Show",
+    "submit": "Sign in",
+    "forgot": "Forgot the password? Whoever installed Crema Fox can reset it with crema reset-password."
+  },
+  "error": {
+    "invalid_credentials": "That username and password don’t match. Check both and try again.",
+    "session_expired": "You were signed out. Sign in again to continue. Your entries are still here.",
+    "network": "Not saved: Crema Fox can’t reach the server. Your entries are still here.",
+    "unexpected": "Something went wrong on the server, and nothing was saved. Try again; if it keeps failing, check the server logs.",
+    "person_mismatch": "Another tab switched to a different person, so nothing was saved. Reload to continue.",
+    "selection_changed": "Someone switched person on this device at the same time. Choose again.",
+    "session_unknown": "Crema Fox can’t check who is selected right now. Try again.",
+    "switch_unconfirmed": "Crema Fox couldn’t confirm the switch to {name}. Choose again.",
+    "person_not_found": "This profile no longer exists. Choose another."
+  },
+  "picker": {
+    "title": "Who’s brewing?",
+    "add": "Add a person",
+    "household": "Household: {household}"
+  },
+  "home": {
+    "title": "Open bags"
+  },
+  "coffees": {
+    "title": "Coffees"
+  },
+  "grinders": {
+    "title": "Grinders"
+  },
+  "boot": {
+    "unreachable.title": "Can’t reach Crema Fox",
+    "unreachable.body": "Check that the server is running and that this device is on the same network, then try again."
+  },
+  "session": {
+    "continueAs": "Continue as {name}"
   }
 }

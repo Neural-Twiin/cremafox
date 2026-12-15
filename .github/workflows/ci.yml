@@ -46,17 +46,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Test both locales against the image
         id: smoke
-        env:
-          BASE_URL: http://127.0.0.1:3000
-        run: |
-          volume=$(docker volume create)
-          trap 'if [ -n "${id:-}" ]; then docker stop "$id"; docker rm "$id"; fi; docker volume rm "$volume"' EXIT
-          printf '%s\n' 'smoke-test-only' | docker run --rm -i -v "$volume:/data" crema-fox:ci \
-            crema setup --household Smoke --username chef --password-stdin
-          id=$(docker run -d -p 127.0.0.1:3000:3000 -v "$volume:/data" \
-            -e SESSION_SECRET="$(openssl rand -hex 32)" crema-fox:ci)
-          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 "$BASE_URL/healthz"
-          pnpm test:e2e
+        run: CREMA_IMAGE=crema-fox:ci pnpm test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure() && steps.smoke.outcome == 'failure'
         with:
