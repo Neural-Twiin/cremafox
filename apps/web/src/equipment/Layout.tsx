@@ -7,13 +7,13 @@ import { BottomNav } from '../shell/BottomNav'
 import { PersonChip } from '../shell/PersonChip'
 import { Notice } from '../shell/TopBar'
 
-export function Layout({ title, back, children }: { title: string, back?: () => void, children: ReactNode }) {
+export function Layout({ title, back, children }: { title?: string, back?: () => void, children: ReactNode }) {
   const { t } = useTranslation()
   const { expired } = useSession()
   return <>
     <header>
       {back && <button className="plain" onClick={back}>{t('common.back')}</button>}
-      <h1>{title}</h1>
+      {title ? <h1>{title}</h1> : <strong>{t('app.name')}</strong>}
       <PersonChip />
     </header>
     <main>{!expired && <Notice />}{children}</main>

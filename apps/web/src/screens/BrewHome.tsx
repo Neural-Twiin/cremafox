@@ -6,9 +6,9 @@ import { Layout, Load } from '../equipment/Layout'
 export function BrewHome() {
   const { t } = useTranslation()
   return <Load read={client => Promise.all([client.list('grinders', true), client.list('bags', true)])}>
-    {([grinders, bags]) => <Layout title={t('app.name')}>
+    {([grinders, bags]) => <Layout>
       <Link to="/bags/new">{t('home.openBag')}</Link>
-      <h2>{t('home.emptyTitle')}</h2>
+      <h1>{t('home.emptyTitle')}</h1>
       <ol className="records">
         <li><Link className={grinders.length ? 'complete' : 'primary'} to="/grinders/new" state={{ from: '/' }}>
           {t('home.stepGrinder')}{grinders.length > 0 && <span className="badge">{t('common.done')}</span>}
