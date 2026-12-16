@@ -69,7 +69,7 @@ export async function enterPassword(page: Page, password: string) {
   }, password)
 }
 
-export async function signIn(page: Page, instance: Instance) {
+export async function signIn(page: Page, instance: Pick<Instance, 'username' | 'password'>) {
   await input(page, 'username').fill(instance.username)
   await enterPassword(page, instance.password)
   await submit(page)

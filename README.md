@@ -15,6 +15,10 @@ The first version will let you identify a coffee from its bag, record the grind 
 
 We plan to support self-hosting and offer an optional managed service with AI included. The first version will work with manual shot logs. Machine integrations are a later goal.
 
+### Install
+
+Follow the [self-hosting guide](docs/self-hosting.md) to build the image from this repository and use one data volume. There is no published image yet. Run `crema setup` before starting the server for the first time.
+
 ## Français
 
 Distribué sous [licence Apache 2.0](LICENSE).
@@ -24,3 +28,7 @@ Crema Fox est un assistant bilingue pour les amateurs d’espresso à la maison.
 La première version vous permettra de reconnaître un café à partir d’une photo du sac, de noter la mouture, la dose, le poids en tasse et la durée d’extraction, puis d’évaluer le résultat dès la première gorgée. Crema Fox vous proposera un seul ajustement pour le prochain espresso, tout en conservant votre recette préférée. Chaque personne qui utilise la machine pourra garder ses propres préférences.
 
 On prévoit une version à héberger soi-même et un service clé en main avec IA intégrée. Au départ, vous pourrez saisir vos données à la main. La connexion aux machines est prévue pour plus tard.
+
+### Installation
+
+Suivez le [guide d’auto-hébergement](docs/self-hosting.fr.md) pour construire l’image à partir de ce dépôt et utiliser un seul volume de données. Aucune image n’est encore publiée. Exécutez `crema setup` avant le premier démarrage du serveur.

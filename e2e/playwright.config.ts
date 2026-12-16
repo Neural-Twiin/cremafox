@@ -7,6 +7,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   retries: 0,
   testDir: '.',
+  testIgnore: 'golden-path.spec.ts',
   reporter: [['list'], ['html', { outputFolder: '../playwright-report', open: 'never' }]],
   use: {
     permissions: ['clipboard-read', 'clipboard-write'],

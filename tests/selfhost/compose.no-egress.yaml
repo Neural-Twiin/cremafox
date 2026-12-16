@@ -1,0 +1,23 @@
+services:
+  crema:
+    ports: !reset []
+    networks: [isolated]
+  gateway:
+    image: ${CREMA_IMAGE}
+    networks: [default, isolated]
+    ports:
+      - "127.0.0.1:${CREMA_PORT}:3000"
+    command:
+      - node
+      - -e
+      - |
+        const net = require('node:net')
+        net.createServer(client => {
+          const server = net.connect(3000, 'crema')
+          client.on('error', () => server.destroy())
+          server.on('error', () => client.destroy())
+          client.pipe(server).pipe(client)
+        }).listen(3000)
+networks:
+  isolated:
+    internal: true
