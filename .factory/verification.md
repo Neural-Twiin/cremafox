@@ -6,6 +6,16 @@ Use these steps to capture the Crema Fox app shell in English and French.
 2. **Wait for the server.** The first request to `/healthz` after `docker run` can hit a connection reset. Run `curl --retry 15 --retry-all-errors --fail "http://$addr/healthz"` and wait for it to succeed.
 3. **Set the browser context locale before opening `http://$addr/`.** The shell uses the first entry in `navigator.languages`. Capture English in an `en-US` context and French in a separate `fr-FR` context.
 
+# Playwright captures
+
+**Run holdout or ad hoc checks in a Playwright spec under `.factory-tmp/<thread>/`.** Import `test` from `e2e/fixtures`. Its `instance` fixture gives each test a fresh container, volume and household login.
+
+**Take viewport screenshots.** With `fullPage`, the sticky header and fixed bottom nav can overlap content.
+
+**Select headings by name.** The shot form’s nested `add-grinder` route leaves two `h1` elements in the DOM, one in the hidden shot form.
+
+**Check CSS failures locally on node-d.** In a long e2e run, a single `net::ERR_NETWORK_CHANGED` on the CSS request can fail `checkScreen`. Rerun that spec alone before reporting a product bug. CREMA-7’s no-rerun rule still applies in CI.
+
 # Scratch clones
 
 **Keep scratch edits brief while a Builder is active.** ESLint 10 uses the config nearest each file, so a disposable clone under `.factory-tmp/` uses its own config. Running `pnpm lint` from the repository root still lints the clone.
