@@ -58,7 +58,7 @@ The last column is the point: a topic label gives an agent no reason to open a d
 | `tests/selfhost/` | Exercise upgrades and isolate browser tests | Docker Compose, Node, Vitest | A test migration in the production image would change real databases. Only the derived test images add SQL. The gateway provides the positive control for the no-egress check. The households test verifies each random project with `docker compose config` before any mutating command and tears down only with `-p <verified name>`. Cleanup under `crema-fox` could delete a developer’s real household. |
 | `.github/workflows/` | Run checks on pushes and PRs | SHA-pinned actions | Stopping at the first error hides other seeded failures. Unpinned actions or `pull_request_target` can expose the repository to untrusted code. |
 | `tests/container/` | Verify image configuration and runtime | Vitest, Docker CLI | Testing only a local server misses inherited volumes and broken signal handling as PID 1. |
-| `e2e/` | Check both locales against the running image | Playwright, axe | The dev server can serve a working page even when the image lacks the compiled JavaScript. |
+| `e2e/` | Check both locales against the running image | Playwright, axe | The dev server can serve a working page even when the image lacks the compiled JavaScript. Removing the link-local wait in `e2e/support/instance.ts` brings back `net::ERR_NETWORK_CHANGED` on CSS requests (CREMA-7/10/11; cause in CREMA-20). |
 | `docs/` & `.specify/` | Living specs, ADRs, Constitution | Referenced by all agents | Editing a rule here changes what every later review blocks on. |
 
 ## 3. Key Invariants & Contracts
