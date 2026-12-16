@@ -43,8 +43,7 @@ function Opening({ initial, back }: { initial: Summary[], back: () => void }) {
   const [busy, setBusy] = useState(false)
   const create = useCreate('bags', item => {
     if (!('coffeeId' in item)) return
-    // shortcut: lands on S8 until CREMA-9 routes Open bag to S10 (CREMA-4 §5 S5)
-    const destination = '/coffees/' + item.coffeeId
+    const destination = '/bags/' + item.id + '/shots/new'
     show({ key: 'edit.saved', name: nameOf(item) }, destination)
     void navigate(destination, { replace: true })
   })

@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { click, copy, input, seed, select, submit, test as base } from './fixtures'
-import { api, dated, mill, names, newCoffee, setup, toast, v1 } from './support/seed'
+import { api, openedBag, dated, mill, names, newCoffee, setup, toast, v1 } from './support/seed'
 import { checkScreen } from './support/checks'
 
 const test = base.extend<{ editors: Awaited<ReturnType<typeof setup>> & { other: Page } }>({
@@ -31,7 +31,7 @@ async function emptyCoffee(page: Page) {
 }
 async function saved(page: Page, path: string, count: number) {
   await submit(page)
-  await expect(page).toHaveURL('/' + path)
+  await openedBag(page, path)
   expect((await api(page, path)).bags).toHaveLength(count)
 }
 
@@ -175,7 +175,7 @@ test('AC13a archive after selection and stale Unarchive and use', async ({ page,
   await expect(input(page, 'roastDate')).toHaveValue(date)
   await checkScreen(page, 'S5-archived-race')
   await click(page, copy().coffee.unarchiveAndUse)
-  await expect(page).toHaveURL('/' + c)
+  await openedBag(page, c)
   expect((await api(page, c)).bags).toContainEqual(expect.objectContaining({ roastDate: date }))
   await api(other, c + '/archive', { expectedVersion: 3 })
   await newCoffee(page)
@@ -234,7 +234,7 @@ for (const replacement of [false,true]) test('AC13a duplicate renamed after noti
       await expect(page.getByText(copy().bag.duplicateGone)).toBeVisible()
       await checkScreen(page, 'S5-duplicate-gone')
       await submit(page)
-      await expect(page.locator('h1')).toHaveText(names.name)
+      await expect(page.locator('.shot-form strong')).toHaveText(names.name)
       expect(await api(page, 'coffees')).toHaveLength(3)
     }
   })
@@ -267,7 +267,7 @@ for (const renamed of [false,true]) test('AC13a competing creation, rename durin
       await expect(page.getByText(copy().bag.duplicateGone)).toBeVisible()
       await expect(input(page, 'name')).toHaveValue(draft.name)
       await submit(page)
-      await expect(page.locator('h1')).toHaveText(draft.name)
+      await expect(page.locator('.shot-form strong')).toHaveText(draft.name)
       expect((await api(page, path)).bags).toHaveLength(1)
     } else {
       await expect(page.locator('.duplicate')).toContainText(draft.name)

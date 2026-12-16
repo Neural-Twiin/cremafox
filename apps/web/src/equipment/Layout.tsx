@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiError, unauthorized } from '../api/client'
+import { ApiError } from '../api/client'
 import { equipment } from '../api/equipment'
 import { useSession } from '../session/session-context'
 import { BottomNav } from '../shell/BottomNav'
@@ -22,25 +22,26 @@ export function Layout({ title, back, children }: { title?: string, back?: () =>
 }
 
 // Mount once per route. Session renewal must not replace an editor with a fresh copy.
-export function Load<T>({ read, children, back }: {
+export function Load<T>({ read, children, back, initial }: {
+  initial?: T
   read: (client: ReturnType<typeof equipment>) => Promise<T>, children: (data: T) => ReactNode, back?: () => void
 }) {
-  const { api, expired } = useSession()
+  const { api, expired, personalError } = useSession()
   const { t } = useTranslation()
-  const [data, setData] = useState<T>()
+  const [data, setData] = useState<T | undefined>(initial)
   const [error, setError] = useState('')
   useEffect(() => {
-    if (expired || data !== undefined || error) return
+    if (expired || (data !== undefined && data !== initial) || error) return
     let current = true
     read(equipment(api)).then(value => {
       if (current) setData(value)
     }).catch(reason => {
-      if (current && !unauthorized(reason)) setError(reason instanceof ApiError && reason.status === 404
+      if (current && !personalError(reason)) setError(reason instanceof ApiError && reason.status === 404
         ? 'equipment.missing' : 'equipment.loadFailed')
     })
     return () => { current = false }
   }, [expired, error])
-  if (data !== undefined) return children(data)
+  if (data !== undefined && !error) return children(data)
   if (!error) return <main aria-busy="true" />
   return <Layout title={t('app.name')} back={back}>
     <p role="alert">{t(error)}</p>

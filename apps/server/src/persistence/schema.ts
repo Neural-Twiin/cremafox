@@ -57,18 +57,21 @@ export const bags = sqliteTable('coffee_bags', {
 }, t => [index('bags_coffee').on(t.coffeeId)])
 
 export const shots = sqliteTable('shots', {
+  creationKey: text('creation_key'), seq: integer('seq'),
   ...base(), personId: person(),
   bagId: text('bag_id').notNull().references(() => bags.id, restrict),
   grinderId: text('grinder_id').notNull().references(() => grinders.id, restrict),
   grind: real('grind').notNull(), doseG: real('dose_g').notNull(),
   yieldG: real('yield_g').notNull(), timeS: real('time_s').notNull(), note: text('note'),
 }, t => [
+  uniqueIndex('shots_person_creation_key').on(t.personId, t.creationKey), uniqueIndex('shots_seq').on(t.seq),
   index('shots_history').on(t.personId, t.bagId, t.createdAt),
   index('shots_bag').on(t.bagId), index('shots_grinder').on(t.grinderId),
 ])
 const shot = () => text('shot_id').notNull().references(() => shots.id, restrict)
 
 export const ratings = sqliteTable('ratings', {
+  opId: text('op_id'),
   ...base(), shotId: shot().unique(), taste: integer('taste').notNull(),
   strength: integer('strength').notNull(), overall: integer('overall').notNull(),
 })

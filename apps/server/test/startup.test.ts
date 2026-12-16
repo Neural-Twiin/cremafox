@@ -143,7 +143,7 @@ test.each([0, 3600000])('AC6a monotone timestamps after clock setback %i, privat
   const save = (now: number) => db.transaction(() => backup(file(dir), rows, { log, now: () => now })).immediate()
   const first = save(t)
   const hash = checksum(first)
-  db.exec("INSERT INTO shots SELECT 'S2',created_at,person_id,bag_id,grinder_id,grind,dose_g,yield_g,time_s,note FROM shots")
+  db.exec("INSERT INTO shots SELECT 'S2',created_at,person_id,bag_id,grinder_id,grind,dose_g,yield_g,time_s,note,NULL,2 FROM shots")
   const second = save(t - delta)
   db.close()
   expect(second).toBe(first.replace('000Z.', '001Z.'))

@@ -1,8 +1,15 @@
+import { useEffect, useState } from 'react'
+import type { Detail } from './shots/api'
+import { ShotForm } from './shots/ShotForm'
+import { RateShot } from './shots/RateShot'
+import { SuggestionCard } from './shots/SuggestionCard'
+import { BagShots } from './shots/BagShots'
+import './shots/shots.css'
 import { GrinderForm } from './screens/GrinderForm'
 import { GrinderList } from './screens/GrinderList'
 import { Notifications } from './equipment/Toast'
 import './equipment/equipment.css'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { NotSetUp } from './screens/NotSetUp'
 import { PersonForm } from './screens/PersonForm'
 import { PersonPicker } from './screens/PersonPicker'
@@ -19,7 +26,10 @@ import { SessionExpiredDialog } from './session/SessionExpiredDialog'
 import { SessionContext, useController, useSession } from './session/session-context'
 
 function Screens() {
-  const { phase } = useSession()
+  const { phase,active } = useSession()
+  const [saved, setSaved] = useState<{ person: string, detail: Detail }>()
+  const { pathname } = useLocation()
+  useEffect(() => { if (saved && (phase !== 'active' || !pathname.endsWith('/rate'))) setSaved(undefined) }, [phase, pathname, saved])
   switch (phase) {
     case 'loading': return <main aria-busy="true" />
     case 'setup': return <NotSetUp />
@@ -36,6 +46,10 @@ function Screens() {
       <Route path="/coffees/:id" element={<CoffeeDetail />} />
       <Route path="/coffees/:id/edit" element={<CoffeeForm />} />
       <Route path="/bags/new" element={<OpenBag />} />
+      <Route path="/bags/:bagId" element={<BagShots />} />
+      <Route path="/bags/:bagId/shots/new/*" element={<ShotForm />} />
+      <Route path="/shots/:shotId/rate" element={<RateShot saved={detail => setSaved({ person: active!.id, detail })} />} />
+      <Route path="/shots/:shotId/suggestion" element={<SuggestionCard saved={saved?.person === active!.id ? saved?.detail : undefined} />} />
       <Route path="/bags/:id/edit" element={<BagForm />} />
       <Route path="/grinders" element={<GrinderList />} />
       <Route path="/grinders/new" element={<GrinderForm />} />

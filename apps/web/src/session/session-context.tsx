@@ -144,7 +144,7 @@ export function useController() {
     switch (start.kind) {
       case 'unreachable': return go('unreachable')
       case 'setup': case 'signin': return signedOut(start.kind)
-      case 'active': return open(start.target, /^\/(grinders|coffees|bags)(\/|$)/.test(pathname) ? pathname : '/')
+      case 'active': return open(start.target, /^\/(grinders|coffees|bags|shots)(\/|$)/.test(pathname) ? pathname : '/')
       case 'select': return choose(start.target, 'boot')
       case 'picker': return go('picker', '/people')
       case 'first': return go('first', '/people/new')

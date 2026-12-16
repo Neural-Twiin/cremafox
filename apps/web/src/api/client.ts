@@ -8,7 +8,7 @@ export type Health = { status: 'ok' | 'setup_required' }
 export class NetworkError extends Error {}
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, readonly messageKey = 'error.' + code,
-    readonly details: { issues?: ValidationIssue[], coffeeId?: string } = {}) {
+    readonly details: { issues?: ValidationIssue[], coffeeId?: string, which?: 'bag' | 'grinder' } = {}) {
     super(code)
   }
 }

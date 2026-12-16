@@ -1,0 +1,27 @@
+.shot-card a:is(.primary,.secondary) { place-items: center; padding: .6rem; border: 1px solid var(--coffee); }
+.shot-card strong, .shot-summary { font-variant-numeric: tabular-nums; }
+.shot-summary { font-size: .9375rem; }
+.shot-summary strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scores { gap: .875rem; }
+.scores .hint { justify-content: space-between; margin-top: .25rem; }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 3px; }
+.segments .choice span {
+  min-block-size: 56px; height: 100%; padding: .125rem; font-size: .875rem;
+  line-height: 1.2; text-align: center;
+}
+.segments.taste { grid-template-columns: 1fr 1fr 1.24fr 1fr 1fr; }
+.segments.taste span { font-size: .8125rem; }
+.segments.overall span { font-size: 1.25rem; }
+.scores button { min-block-size: 56px; }
+.suggestion[role=status] { background: white; padding: 1.25rem; gap: .875rem; border: 1px solid var(--line); }
+.suggestion strong { color: var(--coffee); font-size: 1.375rem; }
+.shot-form .field { min-width: 0; grid-template-columns: minmax(0,1fr); }
+.shot-form .row input { min-inline-size: 0; text-align: center; }
+.shot-form .row button { padding-inline: .5rem; }
+.shot-form .error { scroll-margin-block-start: 5rem; }
+.shot-form .field > .row { justify-content: space-between; }
+.shot-form { gap: .75rem; }
+.shot-form .hint:empty { display: none; }
+.shot-card > a:first-child span:not(.badge) { font-weight: 400; color: var(--muted); }
+.shot-form select[aria-invalid=true] { border: 2px solid var(--error); }
+.shot-form .review { border: 2px solid var(--focus); }

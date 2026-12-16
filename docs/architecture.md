@@ -45,6 +45,7 @@ The last column is the point: a topic label gives an agent no reason to open a d
 | --- | --- | --- | --- |
 | `packages/domain/` | Entities, validation, unit parsing, suggestion engine, favourite rules | ECMAScript built-ins only; no Node or DOM APIs; tests may import `vitest` and `fast-check` | Importing I/O or the clock here makes suggestions non-deterministic and the property tests meaningless; floating-point division can misplace the 0.5 ratio boundary. A rule change without updating §3's table silently changes what every person is told. |
 | `apps/server/` | HTTP API, household session, persistence, migrations, operator CLI, (M2) provider adapters | `packages/domain`, DB driver, HTTP framework | A route added without the session guard exposes a household's data; skipping the mount check, the pre-upgrade backup or the single migration transaction can leave a half-upgraded DB with no copy to go back to on a self-hosted box. |
+| `apps/server/src/shots/` | Record shots, rate, read history and build prefills | Domain and persistence repositories | Separate transactions can leave a rating without a suggestion. Computing from client values can use stale equipment or another person’s targets and mislead the next shot. |
 | `apps/server/migrations/` | Ordered SQL schema changes | SQLite | SQLite silently ignores `PRAGMA foreign_keys` inside a transaction and `COMMIT` ends the upgrade early. `pnpm migrations:check` rejects both. |
 | `apps/server/src/persistence/` | Database lifecycle, repositories, concurrency | Drizzle, better-sqlite3, domain | Opening read-write before inspecting can change a file an older image must leave untouched. Writing before backup loses the recovery point. |
 | `apps/web/` | PWA UI, i18n, forms | `packages/domain`, UI libraries | A hard-coded string breaks French users; re-implementing a rule here instead of importing it makes the screen disagree with the server. Runtime imports must appear in `dependencies` or the production licence check misses code bundled for browsers. |
@@ -79,6 +80,8 @@ Trim text before counting Unicode code points. Blank optional fields become `nul
 
 Server-only storage (not domain entities) includes the following.
 
+- `shots.creation_key` is unique per person. `shots.seq` is a unique insertion sequence assigned as the largest sequence plus one under the write lock. Neither field appears on the wire.
+- `ratings.op_id` identifies the current rating write and is returned as `rating.opId`.
 - `people.creation_key` uniquely identifies a create request within a household. It never appears in API responses.
 - `sessions` holds the token hash, login, nullable active person, selection revision, creation time, last use and expiry.
 - `schema_migrations(version, name, applied_at, app_version)` records each applied SQL file. The highest version is the schema version.
@@ -152,6 +155,9 @@ The update matches ID, household and version together. Both current and destinat
 - First shot on a new bag: the person's active favourite for that coffee, if any; otherwise an empty form.
 - Either way, the prefill is then re-checked against current equipment (next sections).
 
+- Order by shot `created_at DESC, seq DESC` for history, the newest marker, home cards and prefill. Time and note always start empty. An empty recipe selects the only active grinder, otherwise the person's most recently used grinder across bags if still active.
+- Read the active grinders and prefill together. Apply the stored change to its own shot. If a grind adjustment now points the opposite way under `finerIs`, use the shot's original grind and show `grind_direction_changed` with the stored from and to. Recheck that effective value against current limits. An archived grinder shows only the archive hint and clears the grind. A yield adjustment still applies.
+
 ### History and current equipment
 
 - Shared equipment can change after shots were logged. For example, person B lowers the grinder's max, or corrects its step size.
@@ -162,10 +168,12 @@ The update matches ID, household and version together. Both current and destinat
   - The favourite itself is not changed. A new favourite only comes from an explicit promotion.
 - The engine computes a suggestion against the grinder as it is at rating time. If the edit happened *before* the rating (or before a re-rating), row E returns `keep` / `grinder_out_of_range` and the prefill check flags grind on the next form. If it happened *after*, the stored suggestion is kept as it was and the prefill check flags grind (X16).
 
+- Draft grind settings stay with their grinder. Switching grinders clears the setting or restores that grinder's draft. Other fields survive a change of grinder.
+
 ### Rating and suggestion writes
 
 - `rateShot` runs in one SQLite write transaction (`BEGIN IMMEDIATE`). It reads the shot, the person's targets, the grinder and the archive state of the bag and coffee. It computes the suggestion and writes the rating and suggestion. Then it commits.
-- Re-rating replaces both records inside one transaction.
+- Upsert the rating first, then the suggestion, both keyed by shot ID and stamped with the same time. Re-rating replaces both, even with unchanged answers. Return the resulting ShotDetail. A read that finds only one record fails with 500.
 - If anything fails, neither the rating nor the suggestion changes. M1-07 tests this by injecting a failure between the two writes, for both a first rating and a re-rating.
 
 ### Archiving
@@ -185,6 +193,9 @@ The update matches ID, household and version together. Both current and destinat
   - a coffee can be deleted only when no bag references it, archived bags included;
   - a bag or a grinder only when no shot references it.
   - Nothing cascades, so a refused delete leaves every record as it was.
+
+- Shot creation checks archive state before bag version. An archived coffee makes every bag of that coffee unavailable.
+- S12 and S13 use the current bag and coffee state for actions. An unavailable bag offers **Open a new bag** and unarchive, coffee first if both are archived. Older suggestions keep **Back** as their primary action. Row E(b) names the coffee while it is archived, otherwise the bag. Once the condition has cleared the explanation uses the past tense. Re-read on entry and after unarchiving.
 
 ### First run and sign-in
 
@@ -266,6 +277,43 @@ Send `expectedCoffee: {roaster, name}` exactly when sending `coffeeId`, using th
 
 A successful create records `created` and its record ID atomically. A refusal in steps 4–8 commits only a `refused` key with a null ID, preventing a delayed request from succeeding. M1 retains both outcomes indefinitely, even after deletion. A replay returns the current record (200), 410 if deleted or 409 if refused. After an uncertain response the form freezes and retries the identical snapshot and key, including across reauthentication. Leaving or reloading the form discards that in-memory key. A definitive refusal starts a new attempt.
 
+### Shots, ratings and suggestions API (M1-07)
+
+All six routes require a session and `X-Crema-Person`. The active profile owns every shot query. Another person's shot ID and an invalid shot ID both return 404. Reads check the profile in the same SQLite snapshot as the data. Writes check it under the write lock. Both writes require an `Idempotency-Key` matching `[A-Za-z0-9_-]{8,64}`. Clients generate 32 hex characters with `crypto.getRandomValues`.
+
+| Route | Request | Success |
+| --- | --- | --- |
+| `POST /api/shots` | `{bagId, bagVersion, grinderId, grind, doseG, yieldG, timeS, note?, appliedFinerIs?}` | 201 Shot, 200 on replay |
+| `GET /api/shots/:id` | — | 200 ShotDetail |
+| `GET /api/shots?bagId=` | One bag ULID | 200 ShotDetail[] newest first |
+| `PUT /api/shots/:id/rating` | `{taste, strength, overall, expectedOpId}` | 200 ShotDetail, including on replay |
+| `GET /api/next-shot?bagId=` | One bag ULID | 200 NextShot, even for an unavailable bag |
+| `GET /api/open-bags` | — | 200 OpenBag[] for available bags only |
+
+A missing or malformed bag query returns 422. All numeric inputs are JSON numbers. The browser parses decimal commas or points before sending them.
+
+- **Shot** contains `id, bagId, grinderId, grind, doseG, yieldG, timeS, note, createdAt`. An omitted note becomes null.
+- **ShotDetail** adds `rating, suggestion, isNewestOnBag, bag, grinder`. Rating contains `taste, strength, overall, opId, createdAt`. Suggestion contains `kind, reasonKey, variable, from, to, createdAt`. For `keep`, variable and both values are null. An unrated shot has null rating and suggestion. The grinder contains `id, name, stepSize, finerIs, minSetting, maxSetting, archivedAt, version`. The bag contains `id, version, archivedAt, roastDate, openedDate, available, coffee`. Its coffee contains `id, roaster, name, archivedAt, version`.
+- **NextShot** contains the same bag, `source` (suggestion, unrated or empty), `fromShot` (id and createdAt, or null), suggestion or null, `recipe` (nullable grinderId, grind, doseG and yieldG), `changed` (variable and from, or null), `flags` and `activeGrinders` (M1-06 grinder records). An unavailable bag opens its history instead of a new form.
+- **OpenBag** contains the M1-06 bag and `lastShot` (id, doseG, yieldG, timeS, createdAt and rated, or null). Sort by the person's latest shot time, then bag opening date, then bag creation time, descending with nulls last.
+
+The first failing check wins. For both writes the server checks the session and request format, then the person header format and key format, before any body validation.
+
+| Step | Record shot | Rate or re-rate |
+| --- | --- | --- |
+| 1 | Reject extra keys, missing required fields, incorrect types, non-ULID IDs, non-positive or unsafe integer versions and any present direction other than higher or lower (422) | Require exactly three integer scores and a null or valid key as expectedOpId. Validate score ranges (422) |
+| 2 | Begin immediate and check active person (409) | Begin immediate and check active person (409) |
+| 3 | Replay known person and key (200), regardless of later edits or different well-formed values | Require ownership (404) |
+| 4 | Require bag and grinder in the household (404) | Replay the current opId (200) without recomputing |
+| 5 | Reject archived equipment (422) | Compare expectedOpId with current opId, null before first rating (409 on mismatch) |
+| 6 | Check bag version (409) | Compute and store the pair as described above |
+| 7 | If supplied, compare appliedFinerIs with the current direction (409) | Commit and return the detail |
+| 8 | Validate the recipe against current bounds and field rules (422), insert, commit and return the shot | — |
+
+A suggested grind or a step button sets the draft's direction basis. Typing clears it. A direction conflict refreshes the grinder, keeps the value for explicit review and requires another save. A bounds error also refreshes the grinder before displaying the new range. A stale bag requires loading the latest bag and saving again.
+
+On an uncertain save the form freezes the request and key. Only an explicit retry resends them. A rating conflict reloads the current answers and opId for review. A shot key lives only in that form instance. Reloading after a lost reply can therefore duplicate a shot.
+
 ### API errors and configuration
 
 After checking the session, unsafe methods require an `application/json` object up to 16 KiB. This content type requirement, the same-site cookie and the absence of CORS permissions guard against cross-site requests. Unknown API paths with a session return JSON 404. The error shape is `{error: {code, messageKey, details}}`. The client translates `error.<code>` in the person’s language. Empty details are `{}`.
@@ -286,7 +334,10 @@ After checking the session, unsafe methods require an `application/json` object 
 | `person_mismatch` | 409 | Tab differs from `details.activePersonId` |
 | `selection_changed` | 409 | Stale choice. Details give `activePersonId` and `selectionRevision` |
 | `stale_version` | 409 | Shared record changed. See `details.currentVersion` |
-| `not_found` | 404 | Unknown API route or record |
+| `not_found` | 404 | Unknown API route or record. Shot creation gives `details.which` (bag or grinder) |
+| `archived_equipment` | 422 | `details.which` gives grinder or bag. Bag errors also include `coffeeArchived` |
+| `rating_changed` | 409 | `rate.changedMeanwhile`, empty details |
+| `grinder_direction_changed` | 409 | `shot.directionChangedOnForm` with current `details.finerIs` |
 | `in_use` | 409 | Delete would break a reference |
 | `bag_has_shots` | 422 | A used bag cannot move to another coffee |
 | `coffee_exists` | 409 | Matching coffee. Details give `coffeeId, archived` |
@@ -338,6 +389,8 @@ Operator prompts and diagnostics print the code in English and French. Exit code
 Use a trimmed username of 1–64 code points without control characters. Passwords have 12–1024 code points and are stored as salted scrypt hashes. Both commands hide password input on a terminal. With `--password-stdin` they strip one final LF or CRLF, preserve spaces and reject empty or multiline input.
 
 ### Migrations
+
+Schema 3 adds the shot and rating keys and sequence. Earlier shots keep null keys and receive sequence numbers in ascending (created_at, id) order. Earlier ratings receive `legacy` followed by the shot ID. New writes always set the sequence or rating operation ID. Missing values on read are internal errors.
 
 Schema 2 adds `creation_keys` for grinder and bag submissions. Existing records stay unchanged. The new table starts empty.
 

@@ -6,7 +6,10 @@ export const household = (row: typeof tables.households.$inferSelect): Household
 export const login = (row: typeof tables.logins.$inferSelect): Login => row
 export const grinder = (row: typeof tables.grinders.$inferSelect): Grinder => row
 export const coffee = (row: typeof tables.coffees.$inferSelect): Coffee => row
-export const shot = (row: typeof tables.shots.$inferSelect): Shot => row
+export const shot = (row: typeof tables.shots.$inferSelect): Shot => {
+  const { id, createdAt, personId, bagId, grinderId, grind, doseG, yieldG, timeS, note } = row
+  return { id, createdAt, personId, bagId, grinderId, grind, doseG, yieldG, timeS, note }
+}
 export const favourite = (row: typeof tables.favourites.$inferSelect): Favourite => row
 
 export function bag(row: typeof tables.bags.$inferSelect, householdId: string): CoffeeBag {

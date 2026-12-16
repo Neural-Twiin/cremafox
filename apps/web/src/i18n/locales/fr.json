@@ -86,12 +86,72 @@
     "dose": "Dose (g)",
     "yield": "Poids en tasse (g)",
     "time": "Durée (s)",
-    "note": "Note"
+    "note": "Note",
+    "title": "Noter un espresso",
+    "bag": "Sac",
+    "grinder": "Moulin",
+    "chooseGrinder": "Choisissez un moulin",
+    "finer": "Plus fin",
+    "coarser": "Plus gros",
+    "ratio": "Ratio 1:{ratio} · cible 1:{target}",
+    "timeTarget": "Cible {min}–{max} s",
+    "save": "Enregistrer",
+    "saved": "Espresso enregistré",
+    "prefill": {
+      "suggestion": "Repris de votre dernier espresso avec ce sac, suggestion appliquée.",
+      "unrated": "Repris tel quel de votre dernier espresso avec ce sac : il n’est pas encore évalué.",
+      "rateIt": "L’évaluer",
+      "empty": "Votre premier espresso avec ce sac.",
+      "notApplied": "Repris de votre dernier espresso avec ce sac. La mouture suggérée n’a pas été appliquée : voir ci-dessous."
+    },
+    "changedBadge": "Suggéré · avant {from}",
+    "grindOutOfRange": "{value} est hors de la plage de ce moulin ({range}). Choisissez un réglage dans la plage pour enregistrer.",
+    "grinderArchivedHint": "C’était {value} sur {grinder} (archivé). Les réglages diffèrent d’un moulin à l’autre : saisissez-en un nouveau.",
+    "noGrinderTitle": "Aucun moulin disponible",
+    "noGrinderBody": "Ajoutez un moulin, ou désarchivez-en un, pour enregistrer cet espresso. Vos saisies restent ici.",
+    "showArchivedGrinders": "Désarchiver un moulin",
+    "saveBlockedNoGrinder": "Ajoutez ou désarchivez un moulin pour enregistrer.",
+    "noArchived": "Aucun moulin archivé.",
+    "grinderGone": "Ce moulin a été supprimé entre-temps. Choisissez-en un autre ; vos valeurs sont conservées.",
+    "bagGone": "Ce sac a été supprimé entre-temps, votre espresso n’a donc pas été enregistré. Ouvrez un sac pour le noter.",
+    "grindFromOtherGrinder": "C’était {value} sur {grinder}. Les réglages diffèrent d’un moulin à l’autre : saisissez-en un pour ce moulin.",
+    "refreshGrinders": "Actualiser la liste",
+    "directionChangedOnForm": "Le sens « plus fin » de ce moulin a été modifié pendant votre saisie : {value} pourrait maintenant aller dans le mauvais sens. Vérifiez la mouture, puis enregistrez de nouveau.",
+    "directionChangedHint": "Le sens « plus fin » de ce moulin a été modifié après votre dernière évaluation : la mouture suggérée ({to}) n’a donc pas été appliquée. Voici votre dernière mouture ; ajustez-la avec Plus fin ou Plus gros.",
+    "ratioTarget": "Ratio cible 1:{target}"
   },
   "rate": {
     "taste": "Goût",
     "strength": "Intensité",
-    "overall": "Note globale"
+    "overall": "Note globale",
+    "title": "Première gorgée",
+    "summary": "{dose} g → {yield} g en {time} s · mouture {grind}",
+    "options": {
+      "taste": {
+        "0": "Équilibré",
+        "m2": "Très acide",
+        "m1": "Acide",
+        "p1": "Amer",
+        "p2": "Très amer"
+      },
+      "strength": {
+        "0": "Comme il faut",
+        "m1": "Trop léger",
+        "p1": "Trop corsé"
+      },
+      "overall": {
+        "low": "1 = mauvais",
+        "high": "5 = excellent",
+        "value": "{n} sur 5"
+      }
+    },
+    "save": "Enregistrer la note",
+    "update": "Modifier la note",
+    "later": "Évaluer plus tard",
+    "missing": "Choisissez une note pour « {field} ».",
+    "unconfirmed": "Nous n’avons pas pu confirmer l’enregistrement de votre note. Vos réponses sont conservées : réessayez, nous vérifierons avant de rien enregistrer deux fois.",
+    "changedMeanwhile": "Cet espresso a été évalué depuis un autre écran entre-temps. Vérifiez les réponses ci-dessous, puis enregistrez de nouveau pour les modifier.",
+    "scores": "{taste} · {strength} · {overall} sur 5"
   },
   "valid": {
     "number": "Saisissez un nombre, par exemple {example, number}.",
@@ -204,7 +264,17 @@
     "coffee_archived": "{name} a été archivé entre-temps. Choisissez un autre café ou désarchivez-le d’abord.",
     "idempotency_key_retired": "Crema Fox n’a pas enregistré cet élément. Vérifiez les informations et enregistrez de nouveau.",
     "coffee_gone": "{name} a été supprimé entre-temps. Choisissez un autre café.",
-    "coffee_changed": "Ce café s’appelle maintenant {name}. Vérifiez que c’est bien celui que vous voulez, puis réessayez."
+    "coffee_changed": "Ce café s’appelle maintenant {name}. Vérifiez que c’est bien celui que vous voulez, puis réessayez.",
+    "stale_bag": {
+      "title": "Ce sac a changé",
+      "body": "Quelqu’un a modifié ce sac pendant votre saisie, votre espresso n’a donc pas été enregistré. Vérifiez le sac, puis enregistrez de nouveau. Vos valeurs sont conservées.",
+      "reload": "Charger le sac à jour"
+    },
+    "archived_equipment": {
+      "grinder": "Ce moulin a été archivé pendant votre saisie. Votre espresso n’a pas été enregistré. Choisissez un autre moulin ou désarchivez celui-ci.",
+      "bag": "Ce sac a été archivé pendant votre saisie. Votre espresso n’a pas été enregistré. Désarchivez le sac ou ouvrez-en un nouveau.",
+      "coffee": "Ce café a été archivé pendant votre saisie. Votre espresso n’a pas été enregistré. Désarchivez le café ou ouvrez un nouveau sac."
+    }
   },
   "picker": {
     "title": "Qui prépare le café ?",
@@ -217,7 +287,12 @@
     "emptyTitle": "Préparons votre premier espresso",
     "stepGrinder": "1. Ajoutez votre moulin",
     "stepBag": "2. Ouvrez un sac de café",
-    "stepShot": "3. Notez et évaluez un espresso"
+    "stepShot": "3. Notez et évaluez un espresso",
+    "nextShot": "Prochain espresso",
+    "rateLast": "Évaluer le dernier",
+    "noShotsYet": "Aucun espresso de votre part",
+    "lastShot": "Dernier : {dose} g → {yield} g, {time} s",
+    "unrated": "Non évalué"
   },
   "coffees": {
     "title": "Cafés",
@@ -234,14 +309,51 @@
     "continueAs": "Continuer en tant que {name}"
   },
   "sugg": {
-    "unarchiveCoffee": "Désarchiver ce café"
+    "unarchiveCoffee": "Désarchiver ce café",
+    "title": "Votre prochain espresso",
+    "adjust": {
+      "grindFiner": "Moudre plus fin",
+      "grindCoarser": "Moudre plus gros",
+      "yieldUp": "Allonger un peu",
+      "yieldDown": "Raccourcir un peu",
+      "yieldRatio": "Visez votre ratio cible"
+    },
+    "change": {
+      "grind": "Mouture {from} → {to}",
+      "yield": "En tasse {from} g → {to} g"
+    },
+    "keep": "Gardez cette recette",
+    "logNext": "Noter le prochain",
+    "editRating": "Modifier la note",
+    "olderShot": "Ce n’est pas votre espresso le plus récent avec ce sac : le prochain partira donc du plus récent.",
+    "openNewBag": "Ouvrir un nouveau sac",
+    "unarchiveBag": "Désarchiver ce sac",
+    "changedMeanwhile": "Quelqu’un l’a modifié entre-temps. Vérifiez, puis réessayez.",
+    "bagUnavailable": "{which, select, coffee {Ce café est maintenant archivé} other {Ce sac est maintenant archivé}} : vous ne pourrez plus noter d’espresso avec ce sac avant de le désarchiver.",
+    "directionChanged": "Le sens « plus fin » de ce moulin a été modifié après votre évaluation : le réglage ci-dessus peut aller dans le mauvais sens. Modifiez la note pour obtenir une nouvelle suggestion."
   },
   "reason": {
-    "coffee_archived": "Ce café a été archivé : désarchivez-le pour réutiliser ce sac."
+    "coffee_archived": "Ce café a été archivé : désarchivez-le pour réutiliser ce sac.",
+    "grinder_archived": "Le moulin de cet espresso a été archivé, il n’y a donc pas d’ajustement à proposer. Choisissez un moulin actif pour le prochain.",
+    "bag_archived": "Ce sac a été archivé, il n’y a donc pas d’ajustement à proposer. Désarchivez-le ou ouvrez un nouveau sac.",
+    "grinder_out_of_range": "Cette mouture est maintenant hors des limites du moulin, il n’y a donc pas d’ajustement à proposer. Vérifiez le réglage au prochain espresso.",
+    "dialled_in": "Équilibré et noté {overall} sur 5 : cette recette fonctionne.",
+    "ratio_off": "Votre ratio était {direction, select, high {supérieur de plus de 0,5 à} other {inférieur de plus de 0,5 à}} votre ratio cible.",
+    "sour_fast": "Acide et plus rapide que votre durée cible : une mouture plus fine ralentit l’extraction.",
+    "bitter_slow": "Amer et plus lent que votre durée cible : une mouture plus grosse accélère l’extraction.",
+    "sour": "L’acidité signale souvent une sous-extraction : {delta, number} g de plus en tasse extraient davantage.",
+    "bitter": "L’amertume signale souvent une sur-extraction : {delta, number} g de moins en tasse extraient moins.",
+    "weak": "Équilibré mais léger : {delta, number} g de moins en tasse le rendent plus concentré.",
+    "strong": "Équilibré mais corsé : {delta, number} g de plus en tasse l’adoucissent.",
+    "balanced": "Le goût et l’intensité sont dans la cible, il n’y a donc pas d’ajustement unique à faire.",
+    "limits_reached": "Limites atteintes : l’ajustement nécessaire sort de la plage autorisée. Vérifiez votre moulin ou votre dose.",
+    "resolvedSince": "Quand vous avez évalué cet espresso, {which, select, grinder {son moulin était archivé} range {sa mouture était hors des limites du moulin} other {son sac ou son café était archivé}} : il n’y avait donc pas d’ajustement à proposer. Ce n’est plus le cas."
   },
   "bagDetail": {
     "opened": "Ouvert le {date}",
-    "roasted": "Torréfié le {date}"
+    "roasted": "Torréfié le {date}",
+    "yourShots": "Vos espressos avec ce sac",
+    "noShots": "Aucun espresso de votre part avec ce sac."
   },
   "archive": {
     "done": "{name} archivé",
@@ -272,5 +384,11 @@
     "notifications": "Notifications",
     "actions": "Des actions sont disponibles.",
     "loadFailed": "Impossible de charger ces fiches. Réessayez."
+  },
+  "shotRow": {
+    "rate": "Évaluer",
+    "suggestion": "Suggestion : {change}",
+    "keep": "Suggestion : garder cette recette",
+    "notRated": "Non évalué"
   }
 }
