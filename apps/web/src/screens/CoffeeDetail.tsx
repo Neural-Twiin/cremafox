@@ -34,7 +34,7 @@ function Detail({ initial }: { initial: CoffeeRow & { bags: BagRow[] } }) {
       <h2>{t('coffee.bags')}</h2>
       <ul className="records">
         {coffee.bags.map(bag => <li className="card" key={bag.id}>
-          <Link to={'/bags/' + bag.id + '/edit'}>
+          <Link to={'/bags/' + bag.id}>
             <strong>{t('bag.label')}</strong>
             {bag.archivedAt && <Badge />}
             {bag.openedDate && <span>{t('bagDetail.opened', { date: date(bag.openedDate) })}</span>}

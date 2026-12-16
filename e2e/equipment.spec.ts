@@ -55,12 +55,15 @@ test('AC12 checklist, validation, comma decimals, no-op edits and undated roast'
   const today = await page.evaluate(() => new Date().toLocaleDateString('sv-SE'))
   await expect(input(page, 'openedDate')).toHaveValue(today)
   await submit(page)
+  await expect(page.locator('h1')).toHaveText(copy().shot.title)
+  await expect(page.locator('.shot-form strong')).toHaveText(names.name)
+  await page.goto('/coffees/' + (await api(page,'bags'))[0].coffeeId)
   await expect(page.locator('h1')).toHaveText(names.name)
   await expect(page.locator('li')).toContainText(copy().bagDetail.opened.split('{')[0]!)
   await expect(page.locator('li')).not.toContainText(copy().bagDetail.roasted.split('{')[0]!)
   expect(await api(page, 'bags')).toEqual([expect.objectContaining({ roastDate: null, openedDate: today })])
   await page.locator('nav a').first().click()
-  await expect(page.locator('ol .complete')).toHaveCount(2)
+  await expect(page.getByRole('link', { name: copy().home.nextShot })).toBeVisible()
 })
 
 test('AC12a lost creation response reuses one frozen submission', async ({ page, instance }) => {
@@ -79,7 +82,7 @@ test('AC13 duplicate guard including an archived accent match', async ({ page, i
     await checkScreen(page, archived ? 'S5-archived-duplicate' : 'S5-duplicate')
     await click(page, archived ? copy().coffee.unarchiveAndUse : copy().coffee.useExisting)
     await submit(page)
-    await expect(page.locator('h1')).toHaveText('Décaféiné')
+    await expect(page.locator('.shot-form strong')).toHaveText('Décaféiné')
     expect((await api(page, 'coffees/' + coffeeId)).bags).toHaveLength(archived ? 3 : 2)
   }
 })
@@ -134,7 +137,7 @@ test('AC15 both archived, restore either first', async ({ page, instance }) => {
     await expect(page.getByText(reason.coffee_archived)).toHaveCount(0)
     expect(await api(page, 'bags?active=1')).toHaveLength(1)
     await page.goto('/')
-    await expect(page.locator('ol .complete')).toHaveCount(2)
+    await expect(page.getByRole('link', { name: copy().home.nextShot })).toBeVisible()
   }
 })
 

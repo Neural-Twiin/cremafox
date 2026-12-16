@@ -10,7 +10,7 @@ export const dated = '2026-12-02'
 export function seedShot(instance: Instance, personId: string, bagId: string, grinderId: string) {
   docker('exec', '-w', '/app/server', instance.container, 'node', '-e', `
     const db = require('better-sqlite3')(process.env.DATA_DIR + '/crema.sqlite', { fileMustExist: true })
-    db.prepare('INSERT INTO shots (id, created_at, person_id, bag_id, grinder_id, grind, dose_g, yield_g, time_s) VALUES (?, ?, ?, ?, ?, 12, 18, 36, 25)')
+    db.prepare('INSERT INTO shots (id, created_at, person_id, bag_id, grinder_id, grind, dose_g, yield_g, time_s, seq) VALUES (?, ?, ?, ?, ?, 12, 18, 36, 25, 1)')
       .run('01ARZ3NDEKTSV4RRFFQ69G5FAV', new Date().toISOString(), ...process.argv.slice(1))
     db.close()
   `, personId, bagId, grinderId)
@@ -64,4 +64,13 @@ export async function lost(page: Page, instance: Instance) {
     const added = (await api(page, 'grinders')).filter((g: {id: string}) => !ids.includes(g.id))
     expect(added).toEqual([expect.objectContaining(mill)])
   }
+}
+
+export async function openedBag(page: Page, coffeePath: string) {
+  await expect(page.locator('h1')).toHaveText(copy().shot.title)
+  const id = page.url().split('/').at(-3)!
+  const bag = await api(page,'bags/'+id)
+  expect('coffees/'+bag.coffeeId).toBe(coffeePath)
+  await expect(page).toHaveURL('/bags/'+bag.id+'/shots/new')
+  await expect(page.locator('.shot-form strong')).toHaveText(bag.coffee.name)
 }

@@ -28,6 +28,8 @@ test('AC18 X9 household screens and confirm dialog, additional states checked at
   await expect(page.locator('li')).toHaveCount(1)
   await checkScreen(page, 'S8-detail')
   await page.locator('li a').click()
+  await expect(page.getByText(copy().bagDetail.noShots)).toBeVisible()
+  await page.getByRole('link', { name: copy().common.edit }).click()
   await expect(page.locator('select')).toBeVisible()
   await checkScreen(page, 'S6-bag-unlocked')
   await page.goto('/' + path + '/edit')

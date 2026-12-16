@@ -86,12 +86,72 @@
     "dose": "Dose (g)",
     "yield": "Yield in cup (g)",
     "time": "Time (s)",
-    "note": "Note"
+    "note": "Note",
+    "title": "Log a shot",
+    "bag": "Bag",
+    "grinder": "Grinder",
+    "chooseGrinder": "Choose a grinder",
+    "finer": "Finer",
+    "coarser": "Coarser",
+    "ratio": "Ratio 1:{ratio} · target 1:{target}",
+    "timeTarget": "Target {min}–{max} s",
+    "save": "Save shot",
+    "saved": "Shot saved",
+    "prefill": {
+      "suggestion": "From your last shot on this bag, with the suggestion applied.",
+      "unrated": "From your last shot on this bag, unchanged: it isn’t rated yet.",
+      "rateIt": "Rate it",
+      "empty": "Your first shot on this bag.",
+      "notApplied": "From your last shot on this bag. The suggested grind wasn’t applied: see below."
+    },
+    "changedBadge": "Suggested · was {from}",
+    "grindOutOfRange": "{value} is outside this grinder’s range ({range}). Choose a setting in range to save.",
+    "grinderArchivedHint": "Was {value} on {grinder} (archived). Settings differ between grinders, so enter a new one.",
+    "noGrinderTitle": "No grinder available",
+    "noGrinderBody": "Add a grinder, or unarchive one, to save this shot. What you typed stays here.",
+    "showArchivedGrinders": "Unarchive a grinder",
+    "saveBlockedNoGrinder": "Add or unarchive a grinder to save.",
+    "noArchived": "There are no archived grinders.",
+    "grinderGone": "This grinder was deleted meanwhile. Choose another one; your numbers are still here.",
+    "bagGone": "This bag was deleted meanwhile, so your shot wasn’t saved. Open a bag to log it.",
+    "grindFromOtherGrinder": "Was {value} on {grinder}. Settings differ between grinders, so enter one for this grinder.",
+    "refreshGrinders": "Refresh list",
+    "directionChangedOnForm": "This grinder’s finer direction was changed while you were logging, so {value} may now go the wrong way. Check the grind, then save again.",
+    "directionChangedHint": "This grinder’s finer direction was changed after your last rating, so the suggested {to} wasn’t applied. This is your last grind; use Finer or Coarser from here.",
+    "ratioTarget": "Target ratio 1:{target}"
   },
   "rate": {
     "taste": "Taste",
     "strength": "Strength",
-    "overall": "Overall"
+    "overall": "Overall",
+    "title": "First sip",
+    "summary": "{dose} g → {yield} g in {time} s · grind {grind}",
+    "options": {
+      "taste": {
+        "0": "Balanced",
+        "m2": "Very sour",
+        "m1": "Sour",
+        "p1": "Bitter",
+        "p2": "Very bitter"
+      },
+      "strength": {
+        "0": "Just right",
+        "m1": "Too weak",
+        "p1": "Too strong"
+      },
+      "overall": {
+        "low": "1 = poor",
+        "high": "5 = great",
+        "value": "{n} out of 5"
+      }
+    },
+    "save": "Save rating",
+    "update": "Update rating",
+    "later": "Rate later",
+    "missing": "Choose a {field} score.",
+    "unconfirmed": "We couldn’t confirm your rating was saved. Your answers are kept: try again, and we’ll check before saving anything twice.",
+    "changedMeanwhile": "This shot was rated from another screen meanwhile. Check the answers below, then save again if you want to change them.",
+    "scores": "{taste} · {strength} · {overall} out of 5"
   },
   "valid": {
     "number": "Enter a number, like {example, number}.",
@@ -204,7 +264,17 @@
     "coffee_archived": "{name} was archived meanwhile. Choose another coffee, or unarchive it first.",
     "idempotency_key_retired": "Crema Fox didn’t save this. Check the details and save again.",
     "coffee_gone": "{name} was deleted meanwhile. Choose another coffee.",
-    "coffee_changed": "This coffee is now called {name}. Check it’s the one you want, then try again."
+    "coffee_changed": "This coffee is now called {name}. Check it’s the one you want, then try again.",
+    "stale_bag": {
+      "title": "This bag changed",
+      "body": "Someone edited this bag while you were logging, so your shot wasn’t saved. Check the bag, then save again. Your numbers are still here.",
+      "reload": "Load latest bag"
+    },
+    "archived_equipment": {
+      "grinder": "This grinder was archived while you were logging. Your shot wasn’t saved. Pick another grinder, or unarchive this one.",
+      "bag": "This bag was archived while you were logging. Your shot wasn’t saved. Unarchive the bag, or open a new one.",
+      "coffee": "This coffee was archived while you were logging. Your shot wasn’t saved. Unarchive the coffee, or open a new bag."
+    }
   },
   "picker": {
     "title": "Who’s brewing?",
@@ -217,7 +287,12 @@
     "emptyTitle": "Let’s pull your first shot",
     "stepGrinder": "1. Add your grinder",
     "stepBag": "2. Open a bag of coffee",
-    "stepShot": "3. Log and rate a shot"
+    "stepShot": "3. Log and rate a shot",
+    "nextShot": "Next shot",
+    "rateLast": "Rate last shot",
+    "noShotsYet": "No shots from you yet",
+    "lastShot": "Last: {dose} g → {yield} g, {time} s",
+    "unrated": "Not rated"
   },
   "coffees": {
     "title": "Coffees",
@@ -234,14 +309,51 @@
     "continueAs": "Continue as {name}"
   },
   "sugg": {
-    "unarchiveCoffee": "Unarchive this coffee"
+    "unarchiveCoffee": "Unarchive this coffee",
+    "title": "Your next shot",
+    "adjust": {
+      "grindFiner": "Grind finer",
+      "grindCoarser": "Grind coarser",
+      "yieldUp": "Pull a little longer",
+      "yieldDown": "Pull a little shorter",
+      "yieldRatio": "Aim for your target ratio"
+    },
+    "change": {
+      "grind": "Grind {from} → {to}",
+      "yield": "Yield {from} g → {to} g"
+    },
+    "keep": "Keep this recipe",
+    "logNext": "Log next shot",
+    "editRating": "Edit rating",
+    "olderShot": "This isn’t your newest shot on this bag, so your next shot still starts from the newest one.",
+    "openNewBag": "Open a new bag",
+    "unarchiveBag": "Unarchive this bag",
+    "changedMeanwhile": "Someone changed this meanwhile. Check it and try again.",
+    "bagUnavailable": "{which, select, coffee {This coffee is archived now} other {This bag is archived now}}, so you can’t log a shot on this bag until you unarchive it.",
+    "directionChanged": "This grinder’s finer direction was changed after you rated this shot, so the setting above may point the wrong way. Edit the rating to get a fresh suggestion."
   },
   "reason": {
-    "coffee_archived": "This coffee has been archived, so unarchive it to use this bag again."
+    "coffee_archived": "This coffee has been archived, so unarchive it to use this bag again.",
+    "grinder_archived": "This shot’s grinder has been archived, so there’s no change to suggest. Pick an active grinder for your next shot.",
+    "bag_archived": "This bag has been archived, so there’s no change to suggest. Unarchive it or open a new bag.",
+    "grinder_out_of_range": "This grind is now outside the grinder’s limits, so there’s no change to suggest. Check the setting on your next shot.",
+    "dialled_in": "Balanced and rated {overall} out of 5: this recipe works.",
+    "ratio_off": "Your ratio was {direction, select, high {more than 0.5 above} other {more than 0.5 below}} your target ratio.",
+    "sour_fast": "Sour and faster than your target time: a finer grind slows the shot down.",
+    "bitter_slow": "Bitter and slower than your target time: a coarser grind speeds the shot up.",
+    "sour": "Sour usually means under-extracted: {delta, number} g more in the cup extracts more.",
+    "bitter": "Bitter usually means over-extracted: {delta, number} g less in the cup extracts less.",
+    "weak": "Balanced but weak: {delta, number} g less in the cup makes it more concentrated.",
+    "strong": "Balanced but strong: {delta, number} g more in the cup makes it gentler.",
+    "balanced": "Taste and strength are on target, so there’s no single change to make.",
+    "limits_reached": "Limits reached: the change this shot needs is outside the allowed range. Check your grinder or dose.",
+    "resolvedSince": "When you rated this shot, {which, select, grinder {its grinder was archived} range {its grind was outside the grinder’s limits} other {its bag or coffee was archived}}, so there was no change to suggest. That’s no longer the case."
   },
   "bagDetail": {
     "opened": "Opened {date}",
-    "roasted": "Roasted {date}"
+    "roasted": "Roasted {date}",
+    "yourShots": "Your shots on this bag",
+    "noShots": "No shots from you on this bag yet."
   },
   "archive": {
     "done": "{name} archived",
@@ -272,5 +384,11 @@
     "notifications": "Notifications",
     "actions": "Actions available.",
     "loadFailed": "Couldn’t load these records. Try again."
+  },
+  "shotRow": {
+    "rate": "Rate",
+    "suggestion": "Suggested next: {change}",
+    "keep": "Suggested next: keep this recipe",
+    "notRated": "Not rated"
   }
 }

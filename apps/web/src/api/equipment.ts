@@ -10,7 +10,7 @@ type Lists = Items & { coffees: { openBagCount: number } }
 type Details = Items & { coffees: { bags: BagRow[] } }
 export type Kind = keyof Items
 export type Item = Items[Kind]
-export type Target = Summary | Item
+export type Target = Summary | Item | Pick<BagRow,'id' | 'version' | 'archivedAt' | 'coffee'>
 export const nameOf = (item: Target) => 'coffee' in item ? item.coffee.name : item.name
 export const kindOf = (item: Target) => 'coffee' in item ? 'bags' : 'roaster' in item ? 'coffees' : 'grinders'
 export const expected = ({ id, roaster, name }: Summary) => ({ coffeeId: id, expectedCoffee: { roaster, name } })

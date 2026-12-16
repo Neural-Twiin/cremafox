@@ -2,7 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { ApiError, errorKey, unauthorized } from '../api/client'
-import { equipment, kindOf, nameOf, type Item, type Summary } from '../api/equipment'
+import { equipment, kindOf, nameOf, type GrinderRow, type Item, type Summary } from '../api/equipment'
 import { useSession } from '../session/session-context'
 import { DeleteFlow } from './DeleteFlow'
 import { editDiff, type Edits } from './edit-diff'
@@ -14,7 +14,7 @@ import { Toast, useToast } from './Toast'
 import { useArchiveActions } from './use-archive-actions'
 import { useCreate } from './use-create'
 
-export function Editor({ initial, coffees = [] }: { initial?: Item, coffees?: Summary[] }) {
+export function Editor({ initial, coffees = [], onSaved }: { onSaved?: (row: GrinderRow) => void, initial?: Item, coffees?: Summary[] }) {
   const { api, locale } = useSession()
   const { t } = useTranslation()
   const { state } = useLocation()
@@ -38,6 +38,7 @@ export function Editor({ initial, coffees = [] }: { initial?: Item, coffees?: Su
   const busy = working || archive.busy
   const leave = (path: string) => navigate(path, { replace: true, state: { all: state?.all } })
   function saved(item: Item) {
+    if (onSaved && 'finerIs' in item) return onSaved(item)
     const destination = 'coffee' in item ? '/coffees/' + item.coffeeId : parent
     show({ key: 'edit.saved', name: nameOf(item) }, destination)
     void leave(destination)

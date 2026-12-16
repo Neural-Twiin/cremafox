@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { click, copy, input, signIn, submit, test, type Instance } from './fixtures'
-import { api, lost, mill, setup, toast } from './support/seed'
+import { api, openedBag, lost, mill, setup, toast } from './support/seed'
 
 async function resume(page: Page, instance: Instance) {
   await expect(page.getByRole('dialog')).toContainText(copy().error.session_expired)
@@ -57,7 +57,7 @@ test('AC8a undocumented success keeps a bag frozen until an explicit retry', asy
   await expect(page.getByText(copy().create.unconfirmed)).toBeVisible()
   await expect(input(page, 'roastDate')).not.toBeEditable()
   await click(page, copy().common.tryAgain)
-  await expect(page).toHaveURL('/' + c)
+  await openedBag(page, c)
   expect(requests).toEqual([requests[0], requests[0]])
   expect((await api(page, c)).bags).toHaveLength(2)
 })

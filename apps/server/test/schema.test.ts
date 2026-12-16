@@ -68,6 +68,7 @@ test('AC3 SQL and Drizzle agree on every table, column, key and unique index', (
   expect(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name").pluck().all())
     .toEqual(tables.map(t => t.name).sort())
   const uniques: Record<string, string[]> = {
+    shots: ['person_id,creation_key','seq'],
     logins: ['household_id','username'], people: ['household_id,creation_key'],
     suggestions: ['shot_id'], ratings: ['shot_id'], favourites: ['person_id,coffee_id'],
   }

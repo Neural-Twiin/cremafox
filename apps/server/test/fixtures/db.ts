@@ -34,8 +34,14 @@ export function seed(db: Db, householdId = f.household.id) {
   db.insert(t.grinders).values({ ...f.grinder, householdId }).run()
   db.insert(t.coffees).values({ ...f.coffee, householdId }).run()
   db.insert(t.bags).values(f.bag).run()
-  db.insert(t.shots).values(f.shot).run()
-  db.insert(t.ratings).values({ ...f.rating, id: f.id() }).run()
+  // Use explicit original columns so this fixture also works before migration 0003.
+  db.$client.prepare(`INSERT INTO shots (id,created_at,person_id,bag_id,grinder_id,grind,dose_g,yield_g,time_s,note)
+    VALUES (@id,@createdAt,@personId,@bagId,@grinderId,@grind,@doseG,@yieldG,@timeS,@note)`).run(f.shot)
+  db.$client.prepare(`INSERT INTO ratings (id,created_at,shot_id,taste,strength,overall)
+    VALUES (@id,@createdAt,@shotId,@taste,@strength,@overall)`).run({ ...f.rating, id: f.id() })
+  if (db.$client.prepare('SELECT max(version) FROM schema_migrations').pluck().get() as number >= 3) {
+    db.$client.exec("UPDATE shots SET seq=1; UPDATE ratings SET op_id='legacy'||shot_id")
+  }
   db.insert(t.suggestions).values({ ...f.adjust, id: f.id() }).run()
   db.insert(t.favourites).values(f.favourite).run()
 }

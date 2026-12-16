@@ -1,6 +1,7 @@
 import { NotFoundError, StaleVersionError } from '../persistence/versioned-update'
 
 const statuses = {
+  archived_equipment: 422, rating_changed: 409, grinder_direction_changed: 409,
   in_use: 409, bag_has_shots: 422, coffee_exists: 409, coffee_archived: 422,
   coffee_gone: 422, coffee_changed: 409, created_then_deleted: 410, idempotency_key_retired: 409,
   unauthenticated: 401, invalid_credentials: 401, not_set_up: 503, too_many_attempts: 429,
@@ -22,5 +23,7 @@ export function toResponse(error: Error) {
     : error instanceof NotFoundError ? new ApiError('not_found')
     : error instanceof StaleVersionError ? new ApiError('stale_version', { currentVersion: error.currentVersion })
     : new ApiError('internal')
-  return Response.json({ error: { code, messageKey: 'error.' + code, details } }, { status: statuses[code] })
+  const messageKey = code === 'rating_changed' ? 'rate.changedMeanwhile'
+    : code === 'grinder_direction_changed' ? 'shot.directionChangedOnForm' : 'error.' + code
+  return Response.json({ error: { code, messageKey, details } }, { status: statuses[code] })
 }
