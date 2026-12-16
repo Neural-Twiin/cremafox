@@ -22,7 +22,7 @@ Use these steps to capture the Crema Fox app shell in English and French.
 
 **Select headings by name.** The shot form’s nested `add-grinder` route leaves two `h1` elements in the DOM, one in the hidden shot form.
 
-**Check CSS failures locally on node-d.** In a long e2e run, a single `net::ERR_NETWORK_CHANGED` on the CSS request can fail `checkScreen`. Rerun that spec alone before reporting a product bug. CREMA-7’s no-rerun rule still applies in CI.
+**Check CSS failures locally on node-d.** The harness waits for the test container’s host-side veth to finish configuring its IPv6 link-local address. Run the local gate serially with `CI=1`. Every test must pass. If a CSS request fails again with `net::ERR_NETWORK_CHANGED`, open a new task with its `failure-evidence.json`. Other containers on the host can still trigger network changes. In parallel local runs, sibling workers can also trigger them, so rerun the affected spec alone before reporting a product bug. CREMA-7’s no-rerun rule still applies in CI.
 
 # Scratch clones
 
