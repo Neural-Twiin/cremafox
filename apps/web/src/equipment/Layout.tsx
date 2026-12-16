@@ -22,7 +22,8 @@ export function Layout({ title, back, children }: { title?: string, back?: () =>
 }
 
 // Mount once per route. Session renewal must not replace an editor with a fresh copy.
-export function Load<T>({ read, children, back, initial }: {
+export function Load<T>({ read, children, back, initial, failure = 'equipment.loadFailed' }: {
+  failure?: string
   initial?: T
   read: (client: ReturnType<typeof equipment>) => Promise<T>, children: (data: T) => ReactNode, back?: () => void
 }) {
@@ -37,7 +38,7 @@ export function Load<T>({ read, children, back, initial }: {
       if (current) setData(value)
     }).catch(reason => {
       if (current && !personalError(reason)) setError(reason instanceof ApiError && reason.status === 404
-        ? 'equipment.missing' : 'equipment.loadFailed')
+        ? 'equipment.missing' : failure)
     })
     return () => { current = false }
   }, [expired, error])

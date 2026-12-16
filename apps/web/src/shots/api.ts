@@ -1,3 +1,4 @@
+import type { FavouriteDetail } from '../favourites/api'
 import type { Rating, Shot, ShotPrefillFlag, SuggestionDecision } from '@crema/domain'
 import type { Client } from '../api/client'
 import type { BagRow, GrinderRow } from '../api/equipment'
@@ -12,13 +13,15 @@ export type Detail = SavedShot & {
   grinder: Omit<GrinderRow,'createdAt' | 'updatedAt' | 'hasShots'>
   rating: Answers & { opId: string, createdAt: string } | null
   suggestion: Decision | null
+  coffeeFavourite?: FavouriteDetail | null
   isNewestOnBag: boolean
 }
 export type NextShot = {
   bag: Detail['bag']
   activeGrinders: GrinderRow[]
   fromShot: Pick<Shot,'id' | 'createdAt'> | null
-  source: 'suggestion' | 'empty' | 'unrated'
+  favourite: Pick<FavouriteDetail,'id' | 'shotId' | 'activeFrom'> | null
+  source: 'favourite' | 'suggestion' | 'empty' | 'unrated'
   suggestion: Decision | null
   recipe: { grinderId: string | null, grind: number | null, doseG: number | null, yieldG: number | null }
   changed: { variable: 'grind' | 'yield', from: number } | null

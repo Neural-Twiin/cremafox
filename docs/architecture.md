@@ -45,6 +45,7 @@ The last column is the point: a topic label gives an agent no reason to open a d
 | --- | --- | --- | --- |
 | `packages/domain/` | Entities, validation, unit parsing, suggestion engine, favourite rules | ECMAScript built-ins only; no Node or DOM APIs; tests may import `vitest` and `fast-check` | Importing I/O or the clock here makes suggestions non-deterministic and the property tests meaningless; floating-point division can misplace the 0.5 ratio boundary. A rule change without updating §3's table silently changes what every person is told. |
 | `apps/server/` | HTTP API, household session, persistence, migrations, operator CLI, (M2) provider adapters | `packages/domain`, DB driver, HTTP framework | A route added without the session guard exposes a household's data; skipping the mount check, the pre-upgrade backup or the single migration transaction can leave a half-upgraded DB with no copy to go back to on a self-hosted box. |
+| `apps/server/src/favourites/` | Promote a rated shot and present favourites | Domain and persistence | Writing `favourites` anywhere else, or taking the coffee from the request instead of the shot's bag, breaks the favourite invariant (Constitution §5.3). The `crema/favourite-write-path` lint rule fails the PR for the usual forms, and reviewers reject the rest. Dropping the `expectedFavouriteId` check lets a second tab or a late retry replace a favourite nobody saw. |
 | `apps/server/src/shots/` | Record shots, rate, read history and build prefills | Domain and persistence repositories | Separate transactions can leave a rating without a suggestion. Computing from client values can use stale equipment or another person’s targets and mislead the next shot. |
 | `apps/server/migrations/` | Ordered SQL schema changes | SQLite | SQLite silently ignores `PRAGMA foreign_keys` inside a transaction and `COMMIT` ends the upgrade early. `pnpm migrations:check` rejects both. |
 | `apps/server/src/persistence/` | Database lifecycle, repositories, concurrency | Drizzle, better-sqlite3, domain | Opening read-write before inspecting can change a file an older image must leave untouched. Writing before backup loses the recovery point. |
@@ -124,7 +125,9 @@ The owner approved the table with the yield cap in CREMA-5 Q1 (option b). Read f
 
 ### Favourite invariant
 
-- A favourite changes only through `promoteFavourite(personId, shotId)`.
+- Only `promoteFavourite` changes a favourite. The server takes the active person from the session and derives the coffee from the shot's bag. Another person's shot returns 404.
+- `planPromotion` checks ownership, rating, bag and the active favourite's person and coffee before comparing the target and checking `expectedFavouriteId`. The writer closes exactly one active row on replacement and inserts the new one in one immediate transaction at the same timestamp. A failed insert rolls back the close. History shows the active row first, then earlier rows by `replaced_at DESC, active_from DESC, id DESC`.
+- `crema/favourite-write-path` checks Drizzle insert, update and delete calls (including namespace members, imported aliases and const aliases), literal SQL and SQL templates with table interpolation outside the writer. Runtime table names, concatenated SQL, helper functions and indirect table references can escape the rule. Reviewers reject all other write paths.
 - The shot must belong to that person (`shot_not_owned`) and must be **rated** (any rating, otherwise 422 `shot_not_rated`). Rule 1 only highlights the action; it doesn't gate it.
 - Creating a suggestion, recording or rating a shot, or editing a coffee never changes a favourite.
 - The pure `planPromotion` rejects a mismatched bag and throws if the active favourite belongs to another person or coffee. Promoting the active shot again changes nothing. Otherwise promotion sets `replacedAt` on the previous favourite, which stays in history.
@@ -152,11 +155,11 @@ The update matches ID, household and version together. Both current and destinat
 ### Prefill source
 
 - Next-shot form on a bag: the person's **newest shot on that bag by shot `createdAt`**, with its current suggestion applied if it has one. If that shot is unrated, its recipe is used as is, with a prompt to rate it. Re-rating an older shot doesn't change which shot is newest.
-- First shot on a new bag: the person's active favourite for that coffee, if any; otherwise an empty form.
+- If this person has no shot on the bag, use their active favourite for its coffee. Copy the recorded grinder, grind, dose and yield without applying the favourite's suggestion or setting a grind direction basis. With neither source, use an empty form.
 - Either way, the prefill is then re-checked against current equipment (next sections).
 
 - Order by shot `created_at DESC, seq DESC` for history, the newest marker, home cards and prefill. Time and note always start empty. An empty recipe selects the only active grinder, otherwise the person's most recently used grinder across bags if still active.
-- Read the active grinders and prefill together. Apply the stored change to its own shot. If a grind adjustment now points the opposite way under `finerIs`, use the shot's original grind and show `grind_direction_changed` with the stored from and to. Recheck that effective value against current limits. An archived grinder shows only the archive hint and clears the grind. A yield adjustment still applies.
+- Read the active grinders and prefill together. On the same bag, apply the stored change to its own shot. If a grind adjustment now points the opposite way under `finerIs`, use the shot's original grind and show `grind_direction_changed` with the stored from and to. Recheck that effective value against current limits. An archived grinder shows only the archive hint and clears the grind. A yield adjustment still applies.
 
 ### History and current equipment
 
@@ -285,7 +288,7 @@ All six routes require a session and `X-Crema-Person`. The active profile owns e
 | --- | --- | --- |
 | `POST /api/shots` | `{bagId, bagVersion, grinderId, grind, doseG, yieldG, timeS, note?, appliedFinerIs?}` | 201 Shot, 200 on replay |
 | `GET /api/shots/:id` | — | 200 ShotDetail |
-| `GET /api/shots?bagId=` | One bag ULID | 200 ShotDetail[] newest first |
+| `GET /api/shots?bagId=` | One bag ULID | 200 ShotDetail[] newest first, omitting `coffeeFavourite` |
 | `PUT /api/shots/:id/rating` | `{taste, strength, overall, expectedOpId}` | 200 ShotDetail, including on replay |
 | `GET /api/next-shot?bagId=` | One bag ULID | 200 NextShot, even for an unavailable bag |
 | `GET /api/open-bags` | — | 200 OpenBag[] for available bags only |
@@ -294,7 +297,7 @@ A missing or malformed bag query returns 422. All numeric inputs are JSON number
 
 - **Shot** contains `id, bagId, grinderId, grind, doseG, yieldG, timeS, note, createdAt`. An omitted note becomes null.
 - **ShotDetail** adds `rating, suggestion, isNewestOnBag, bag, grinder`. Rating contains `taste, strength, overall, opId, createdAt`. Suggestion contains `kind, reasonKey, variable, from, to, createdAt`. For `keep`, variable and both values are null. An unrated shot has null rating and suggestion. The grinder contains `id, name, stepSize, finerIs, minSetting, maxSetting, archivedAt, version`. The bag contains `id, version, archivedAt, roastDate, openedDate, available, coffee`. Its coffee contains `id, roaster, name, archivedAt, version`.
-- **NextShot** contains the same bag, `source` (suggestion, unrated or empty), `fromShot` (id and createdAt, or null), suggestion or null, `recipe` (nullable grinderId, grind, doseG and yieldG), `changed` (variable and from, or null), `flags` and `activeGrinders` (M1-06 grinder records). An unavailable bag opens its history instead of a new form.
+- **NextShot** contains the same bag, `source` (suggestion, unrated, favourite or empty), `fromShot` (id and createdAt, or null), suggestion or null, `recipe` (nullable grinderId, grind, doseG and yieldG), `changed` (variable and from, or null), `flags` and `activeGrinders` (M1-06 grinder records). An unavailable bag opens its history instead of a new form.
 - **OpenBag** contains the M1-06 bag and `lastShot` (id, doseG, yieldG, timeS, createdAt and rated, or null). Sort by the person's latest shot time, then bag opening date, then bag creation time, descending with nulls last.
 
 The first failing check wins. For both writes the server checks the session and request format, then the person header format and key format, before any body validation.
@@ -314,6 +317,38 @@ A suggested grind or a step button sets the draft's direction basis. Typing clea
 
 On an uncertain save the form freezes the request and key. Only an explicit retry resends them. A rating conflict reloads the current answers and opId for review. A shot key lives only in that form instance. Reloading after a lost reply can therefore duplicate a shot.
 
+### Favourites API (M1-08)
+
+All three routes require a live session and `X-Crema-Person`. Reads use one snapshot per request and include archived equipment and coffees. Any rating qualifies, even on an archived bag.
+
+**FavouriteDetail** contains `id, coffeeId, shotId, activeFrom, replacedAt` and three objects. The shot contains `id, bagId, grinderId, grind, doseG, yieldG, timeS, createdAt`. The grinder contains `id, name, stepSize, archivedAt`. The coffee contains `id, roaster, name, archivedAt`.
+
+| Route | Contract |
+| --- | --- |
+| `PUT /api/shots/:id/favourite` | Send only `{expectedFavouriteId}`, the displayed active favourite row ULID or null. Returns 200 `{changed, favourite, replaced}` with the active FavouriteDetail and the closed detail or null. |
+| `GET /api/favourites[?coffeeId=]` | Active FavouriteDetail array, newest activeFrom first. An unknown coffee returns an empty array. A malformed filter returns 422. |
+| `GET /api/favourites/history?coffeeId=` | Returns `{active, earlier}` with a nullable active detail and all earlier details in history order. Missing or malformed ID returns 422, unknown coffee returns 404. |
+
+Single ShotDetail reads and rating responses, including replays, include `coffeeFavourite`, the active FavouriteDetail for that coffee or null. NextShot adds `favourite`, null except for the favourite source. For that source it contains `id, shotId, activeFrom`, `fromShot` identifies the recorded shot, and both `suggestion` and `changed` are null.
+
+**Promotion precedence** follows this order. Any refusal under the lock rolls back.
+
+| Step | Check | Failure or early return |
+| --- | --- | --- |
+| 1 | Session, media type, size, JSON object, person header syntax, shot ULID | 401, 415, 413, 400, 400, 404 respectively |
+| 2 | Require exactly the expected ID field, null or a ULID | 422 validation_failed for unknown, missing or invalid fields |
+| 3 | Begin immediate transaction | |
+| 4 | Recheck live session and active person under the lock | 401 unauthenticated, 409 no_active_person or person_mismatch |
+| 5 | Find the person's own shot | 404 not_found |
+| 6 | Require its rating | 422 shot_not_rated |
+| 7 | Read the bag, coffee and person's active favourite | |
+| 8 | Already active, then compare expected row ID | 200 changed=false or 409 favourite_changed |
+| 9 | Close the old row if present, insert the new row and commit | 200 changed=true. Unexpected errors return 500. |
+
+No idempotency key is required. A retry of a committed promotion is a no-op while that shot remains active. Re-promoting a previous shot produces a fresh favourite ID, so a stale replacement still fails. A conflict updates the displayed favourite and requires confirmation again. An uncertain response allows an explicit retry of the same body.
+
+After an interrupted promotion returns 401, sign-in opens the profile picker. Selecting the original person reloads the screen and reopens a pending comparison only if the same favourite row is still active. Selecting another person discards the request and opens that person's bag history. Neither path submits automatically.
+
 ### API errors and configuration
 
 After checking the session, unsafe methods require an `application/json` object up to 16 KiB. This content type requirement, the same-site cookie and the absence of CORS permissions guard against cross-site requests. Unknown API paths with a session return JSON 404. The error shape is `{error: {code, messageKey, details}}`. The client translates `error.<code>` in the person’s language. Empty details are `{}`.
@@ -329,6 +364,8 @@ After checking the session, unsafe methods require an `application/json` object 
 | `payload_too_large` | 413 | More than 16 KiB |
 | `validation_failed` | 422 | See `details.issues` for field errors |
 | `idempotency_key_required` | 400 | Missing key or outside `[A-Za-z0-9_-]{8,64}` |
+| `shot_not_rated` | 422 | Rate this shot before promotion. Details are empty. |
+| `favourite_changed` | 409 | `details.current` holds the active FavouriteDetail or null. Compare again. |
 | `person_required` | 400 | Missing or malformed person header |
 | `no_active_person` | 409 | Choose a profile first |
 | `person_mismatch` | 409 | Tab differs from `details.activePersonId` |

@@ -7,11 +7,12 @@ type PromotionInput = {
   isRated: boolean
   bag: Pick<CoffeeBag, 'id' | 'coffeeId'>
   activeFavourite: Pick<Favourite, 'id' | 'personId' | 'shotId' | 'coffeeId'> | null
+  expectedFavouriteId: string | null
   now: string
 }
 
 type PromotionPlan =
-  | { ok: false, code: 'shot_not_owned' | 'shot_not_rated' | 'bag_mismatch' }
+  | { ok: false, code: 'shot_not_owned' | 'shot_not_rated' | 'bag_mismatch' | 'favourite_changed' }
   | {
     ok: true
     close: { id: string, replacedAt: string } | null
@@ -29,6 +30,9 @@ export function planPromotion(input: PromotionInput): PromotionPlan {
       throw new DomainInvariantError('Active favourite does not match personId and coffeeId')
     }
     if (activeFavourite.shotId === shot.id) return { ok: true, close: null, create: null }
+  }
+  if ((activeFavourite?.id ?? null) !== input.expectedFavouriteId) {
+    return { ok: false, code: 'favourite_changed' }
   }
   return {
     ok: true,

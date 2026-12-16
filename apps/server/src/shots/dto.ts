@@ -1,3 +1,5 @@
+import { favouriteDetail } from '../favourites/dto'
+import { readFavourites } from '../persistence/repositories/favourites'
 import type { Shot } from '@crema/domain'
 import { ApiError } from '../http/errors'
 import type { Session } from '../auth/session'
@@ -36,7 +38,10 @@ export function shotDetail(session: Session, person: string, id: string) {
   const entry = history(session.db,person,{ id })[0]
   if (!entry) throw new ApiError('not_found')
   const { bagId } = entry.shot
-  return detail(entry,readBag(session,bagId),latest(session.db,person,bagId)?.id === id)
+  const bag = readBag(session,bagId)
+  const active = readFavourites(session.db,person,bag.coffee.id)[0]
+  return { ...detail(entry,bag,latest(session.db,person,bagId)?.id === id),
+    coffeeFavourite: active ? favouriteDetail(active) : null }
 }
 
 export function bagHistory(session: Session, person: string, bagId: string) {

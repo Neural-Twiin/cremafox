@@ -1,7 +1,7 @@
 import { expect,test } from 'vitest'
 import { initI18n } from '../src/i18n/index'
 import { suggestionView } from '../src/shots/suggestion-view'
-import { detail,adjust,keep } from './shot-fixture'
+import { detail,adjust,keep,favourite } from './shot-fixture'
 
 for (const locale of ['en','fr'] as const) test('AC28 every headline, reason, amount and current action '+locale,async () => {
   const t = await initI18n(locale)
@@ -50,5 +50,34 @@ for (const locale of ['en','fr'] as const) test('AC28 every headline, reason, am
       expect(view({ bag,suggestion,isNewestOnBag: false })).toMatchObject({ primary: 'common.back',
         older: 'sugg.olderShot',secondary: v.secondary })
     }
+  }
+})
+
+test('AC26 primary action and favourite before and after promotion on every S12 state', () => {
+  const dialled = { ...keep,reasonKey: 'dialled_in' as const }
+  for (const active of [false,true]) {
+    const view = (changes: Partial<typeof detail>) =>
+      suggestionView({ ...detail,suggestion: dialled,...changes,coffeeFavourite: active ? favourite : null },'en')!
+    const badge = active ? 'sugg.isFavourite' : null
+    const button = active ? null : 'sugg.makeFavourite'
+    expect(view({})).toMatchObject({ badge,button,primary: active ? 'sugg.logNext' : button,
+      secondary: active ? null : 'sugg.logNext' })
+    expect(view({ isNewestOnBag: false })).toMatchObject({ badge,button,primary: 'common.back',older: 'sugg.olderShot',secondary: null })
+    for (const coffee of [true,false]) {
+      const bag = { ...detail.bag,available: false,archivedAt: coffee ? null : 'today',
+        coffee: { ...detail.bag.coffee,archivedAt: coffee ? 'today' : null } }
+      expect(view({ bag })).toMatchObject({ badge,button,primary: 'sugg.openNewBag',
+        secondary: coffee ? 'sugg.unarchiveCoffee' : 'sugg.unarchiveBag' })
+    }
+    for (const suggestion of [adjust,keep,{ ...adjust,reasonKey: 'ratio_off',variable: 'yield' },
+      { ...adjust,reasonKey: 'sour',variable: 'yield' },{ ...keep,reasonKey: 'limits_reached' },
+      { ...keep,reasonKey: 'grinder_out_of_range' }] as const)
+      expect(view({ suggestion })).toMatchObject({ badge,button,primary: 'sugg.logNext' })
+    for (const reasonKey of ['grinder_archived','bag_archived'] as const)
+      for (const archivedAt of ['today',null]) {
+        const bag = { ...detail.bag,archivedAt: reasonKey === 'bag_archived' ? archivedAt : null }
+        expect(view({ suggestion: { ...keep,reasonKey },bag,grinder: { ...detail.grinder,archivedAt } }))
+          .toMatchObject({ badge,button: null,primary: bag.archivedAt ? 'sugg.openNewBag' : 'sugg.logNext' })
+      }
   }
 })

@@ -71,6 +71,43 @@ const importBoundary = {
   },
 }
 
+const favouriteWritePath = {
+  create(context) {
+    const write = /\b(insert\s+(or\s+\w+\s+)?into|replace\s+into|update(\s+or\s+\w+)?|delete\s+from)\s+(["`'\[]?\w+["`'\]]?\.)?["`'\[]?favourites["`'\]]?(?!\w)/i
+    const report = node => context.report({ node, message: 'Only promoteFavourite may write favourites' })
+    const property = node => node.computed ? literal(node.property) : node.property.name
+    function table(node, seen = new Set()) {
+      if (node?.type === 'MemberExpression') return property(node) === 'favourites'
+      if (node?.type !== 'Identifier' || seen.has(node)) return false
+      seen.add(node)
+      for (let scope = context.sourceCode.getScope(node); scope; scope = scope.upper) {
+        const binding = scope.set.get(node.name)
+        if (!binding) continue
+        return binding.defs.some(({ node: def }) => {
+          if (def.type === 'ImportSpecifier') return (def.imported.name ?? def.imported.value) === 'favourites'
+          return def.type === 'VariableDeclarator' && def.parent.kind === 'const' && table(def.init, seen)
+        })
+      }
+      return node.name === 'favourites'
+    }
+    return {
+      CallExpression(node) {
+        const { callee } = node
+        if (callee.type === 'MemberExpression' && ['insert','update','delete'].includes(property(callee))
+            && table(node.arguments[0])) report(node)
+      },
+      Literal(node) {
+        if (write.test(literal(node))) report(node)
+      },
+      TemplateLiteral(node) {
+        const sql = node.quasis.map(({ value }, i) =>
+          (i ? table(node.expressions[i-1]) ? 'favourites' : '?' : '') + (value.cooked ?? value.raw)).join('')
+        if (write.test(sql)) report(node)
+      },
+    }
+  },
+}
+
 const translatedAttributes = new Set([
   'alt', 'title', 'placeholder', 'aria-label', 'aria-description', 'aria-placeholder',
   'aria-roledescription', 'aria-valuetext',
@@ -125,7 +162,7 @@ const domainRules = {
 export default [
   { ignores: ['**/dist/**', '**/coverage/**', '**/playwright-report/**', 'test-results/**', 'tools/checks/fixtures/**'] },
   ...tseslint.configs.recommended,
-  { plugins: { crema: { rules: { 'import-boundary': importBoundary, 'jsx-literals': jsxLiterals } } } },
+  { plugins: { crema: { rules: { 'import-boundary': importBoundary, 'jsx-literals': jsxLiterals, 'favourite-write-path': favouriteWritePath } } } },
   {
     files: ['**/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}', 'packages/domain/test/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
     rules: {
@@ -153,6 +190,11 @@ export default [
       },
     }
   }),
+  {
+    files: ['apps/server/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+    ignores: ['apps/server/src/favourites/promote-favourite.ts'],
+    rules: { 'crema/favourite-write-path': 'error' },
+  },
   { files: ['apps/web/src/**/*.tsx'], rules: { 'crema/jsx-literals': 'error' } },
   {
     files: ['**/src/**/*.{test,spec}.{ts,tsx}'],

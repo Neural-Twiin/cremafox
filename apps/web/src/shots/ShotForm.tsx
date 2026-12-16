@@ -288,7 +288,7 @@ function Form({ data,me }: { data: NextShot,me: Person }) {
             {bag.openedDate && <span>{t('bagDetail.opened',{ date: bag.openedDate })}</span>}
             {bag.roastDate && <span>{t('bagDetail.roasted',{ date: bag.roastDate })}</span>}
           </div>
-          <div role="status">{t(view.banner)}
+          <div role="status">{t(view.banner,view.bannerParams)}
             {data.source === 'unrated' && <Link to={'/shots/'+data.fromShot!.id+'/rate'}>{t('shot.prefill.rateIt')}</Link>}
           </div>
           {none ? <div className="duplicate stack">

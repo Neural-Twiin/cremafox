@@ -1,3 +1,4 @@
+import { favouriteRoutes } from './routes/favourites'
 import { shotRoutes } from './routes/shots'
 import { equipmentRoutes } from './routes/equipment'
 import { serveStatic } from '@hono/node-server/serve-static'
@@ -19,13 +20,14 @@ interface Options {
   now?: () => number
   log?: (message: string) => void
   beforeWrite?: () => void
+  afterFavouriteClose?: (db: Db, favouriteId: string) => void
   afterRatingWrite?: (db: Db, shotId: string) => void
   beforeSelect?: () => void
   beforeCreateTransaction?: () => Promise<void>
 }
 
 export function createApp({ db, staticRoot: root, secret, now = Date.now, log = console.error,
-  beforeWrite, beforeSelect, beforeCreateTransaction, ...ratingHooks }: Options) {
+  beforeWrite, beforeSelect, beforeCreateTransaction, ...writeHooks }: Options) {
   const app = new Hono<Env>()
   app.onError(error => {
     const response = toResponse(error)
@@ -46,7 +48,8 @@ export function createApp({ db, staticRoot: root, secret, now = Date.now, log = 
   authRoutes(app, db, secret, now)
   sessionRoutes(app, beforeSelect)
   peopleRoutes(app, beforeWrite)
-  shotRoutes(app, { beforeWrite, ...ratingHooks })
+  shotRoutes(app, { beforeWrite, ...writeHooks })
+  favouriteRoutes(app, { beforeWrite, ...writeHooks })
   equipmentRoutes(app, beforeCreateTransaction)
   app.get('/assets/*', serveStatic({ root }), c => c.notFound())
   const shell = serveStatic({ root, path: 'index.html' })

@@ -37,12 +37,16 @@ export function suggestionView(shot: Detail, locale: Locale) {
       break
     case 'sour': case 'bitter': case 'weak': case 'strong': params = { delta: adjustmentDelta(s) }
   }
-  // shortcut: favourite actions arrive with CREMA-10 (M1-08)
+  const badge = shot.coffeeFavourite?.shotId === shot.id ? 'sugg.isFavourite' : null
+  const button = !badge && s.reasonKey !== 'grinder_archived' && s.reasonKey !== 'bag_archived'
+    ? 'sugg.makeFavourite' : null
+  const highlight = button && isNewestOnBag && !which && s.reasonKey === 'dialled_in'
   return { reason, params, headline: s.kind === 'keep' ? 'sugg.keep' : 'sugg.adjust.'+titles[s.reasonKey],
     change: s.kind === 'keep' ? null : { key: 'sugg.change.'+s.variable,
       from: decimal(locale,s.from),to: decimal(locale,s.to) },
-    primary: !isNewestOnBag ? 'common.back' : which ? 'sugg.openNewBag' : 'sugg.logNext',
-    secondary: which ? (which === 'coffee' ? 'sugg.unarchiveCoffee' : 'sugg.unarchiveBag')
+    badge, button,
+    primary: highlight ? button : !isNewestOnBag ? 'common.back' : which ? 'sugg.openNewBag' : 'sugg.logNext',
+    secondary: highlight ? 'sugg.logNext' : which ? (which === 'coffee' ? 'sugg.unarchiveCoffee' : 'sugg.unarchiveBag')
       : reversed ? 'sugg.editRating' : null,
     older: !isNewestOnBag && 'sugg.olderShot',
     unavailable: which && s.reasonKey !== 'bag_archived' ? { key: 'sugg.bagUnavailable',which } : null,
