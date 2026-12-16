@@ -24,11 +24,11 @@ Use these steps to capture the Crema Fox app shell in English and French.
 
 **Check CSS failures locally on node-d.** The harness waits for the test container’s host-side veth to finish configuring its IPv6 link-local address. Run the local gate serially with `CI=1`. Every test must pass. If a CSS request fails again with `net::ERR_NETWORK_CHANGED`, open a new task with its `failure-evidence.json`. Other containers on the host can still trigger network changes. In parallel local runs, sibling workers can also trigger them, so rerun the affected spec alone before reporting a product bug. CREMA-7’s no-rerun rule still applies in CI.
 
-**Verify a network-change fix on node-d.** Run `ip -ts monitor address link` during the e2e run. In `test-results/container-lifecycle/*.json`, check that the `link-settled` timestamp (`t` in Unix milliseconds) falls between the `fe80::` address addition and deletion times for the same veth.
+**Verify a network-change fix on node-d.** Run `ip -ts monitor address link` during the e2e run. Even with `CI=1`, check both Playwright project files in `test-results/container-lifecycle/` (`0.json` for `en`, `1.json` for `fr`). `ip -ts` prints local time without a time zone. Convert each `link-settled` timestamp (`t` in Unix milliseconds) to node-d’s local time, then check that it falls between the `fe80::` address addition and deletion times for the same veth.
 
 **Save each run’s evidence.** Find `test-results/` at the repository root, outside `e2e/`. Copy `container-lifecycle/` out of `test-results/` before the next run overwrites it.
 
-**Mount a writable volume at `/data` for manual link-wait probes.** Without it, the `crema-fox` container exits with `storage.not_mounted` (after about 0.3 s in CREMA-20).
+**Mount a writable volume at `/data` for manual link-wait probes.** Without it, the `crema-fox` container exits in under a second with `storage.not_mounted`.
 
 # Scratch clones
 
