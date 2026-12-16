@@ -22,10 +22,14 @@ test('AC22 personal shot reads, updates, prefill and targets stay isolated',asyn
   const other = await b.ok('shots/'+second.id+'/rating',answers,'PUT')
   expect(other.suggestion.reasonKey).toBe('ratio_off')
   expect(first.suggestion.reasonKey).toBe('sour_fast')
-  expect(await f.list()).toEqual([first])
+  const { coffeeFavourite, ...row } = first
+  expect(coffeeFavourite).toBeNull()
+  expect(await f.list()).toEqual([row])
   expect((await f.next()).fromShot.id).toBe(shot.id)
   await f.rate(shot.id,{ expectedOpId: first.rating.opId,taste: 1 })
-  expect(await b.ok('shots'+query)).toEqual([other])
+  const { coffeeFavourite: current, ...otherRow } = other
+  expect(current).toBeNull()
+  expect(await b.ok('shots'+query)).toEqual([otherRow])
 })
 
 test('AC2 AC22.6 write rechecks profile under lock after another connection switches',async () => {

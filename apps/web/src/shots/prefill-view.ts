@@ -7,6 +7,7 @@ export function prefillView(data: NextShot,locale: Locale) {
   const grinder = activeGrinders.find(g => g.id === recipe.grinderId)
   const discarded = !changed && data.suggestion?.kind === 'adjust'
   return {
+    bannerParams: source === 'favourite' ? { coffee: data.bag.coffee.name } : {},
     banner: 'shot.prefill.'+(discarded ? 'notApplied' : source),
     grinderId: recipe.grinderId ?? '', options: activeGrinders, blocked: !activeGrinders.length,
     text: { grind: decimal(locale,recipe.grind,grinder?.stepSize),doseG: decimal(locale,recipe.doseG),

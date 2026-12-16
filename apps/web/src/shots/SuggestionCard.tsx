@@ -1,3 +1,5 @@
+import { FavouriteAction,type Button } from '../favourites/FavouriteAction'
+import { Toast } from '../equipment/Toast'
 import { useEffect,useRef,useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link,Navigate,useNavigate,useParams } from 'react-router'
@@ -17,10 +19,12 @@ export function SuggestionCard({ saved }: { saved?: Detail }) {
   const client = shots(api,active!.id)
   function reload(conflict = false) { warn(conflict); set(n => n+1) }
   return <Load initial={!revision && first?.id === shotId ? first : undefined} key={shotId!+revision} read={() => client.read(shotId!)}>
-    {shot => <Card shot={shot} changed={changed} reload={reload} />}
+    {shot => <FavouriteAction initial={shot.coffeeFavourite ?? null} rows={[shot]} screen="suggestion">
+      {(current,button) => <Card shot={{ ...shot,coffeeFavourite: current }} button={button} changed={changed} reload={reload} />}
+    </FavouriteAction>}
   </Load>
 }
-function Card({ shot,changed,reload }: { shot: Detail,changed: boolean,reload: (conflict?: boolean) => void }) {
+function Card({ shot,changed,reload,button }: { shot: Detail,button: Button,changed: boolean,reload: (conflict?: boolean) => void }) {
   const { locale } = useSession()
   const { t } = useTranslation()
   const heading = useRef<HTMLHeadingElement>(null)
@@ -37,10 +41,18 @@ function Card({ shot,changed,reload }: { shot: Detail,changed: boolean,reload: (
       {v.reversed && <p>{t(v.reversed)}</p>}
       {v.unavailable && <p>{t(v.unavailable.key,{ which: v.unavailable.which })}</p>}
       {v.older && <p>{t(v.older)}</p>}
+      {v.badge && <span className="badge">{t(v.badge)}</span>}
     </div>
-    <BagActions bag={shot.bag} actions={v} reload={reload} />
+    {v.primary === 'sugg.makeFavourite' ? <>
+      {button(shot,true)}
+      <Link className="secondary" to={'/bags/'+shot.bagId+'/shots/new'}>{t('sugg.logNext')}</Link>
+    </> : <>
+      <BagActions bag={shot.bag} actions={v} reload={reload} />
+      {v.button && button(shot)}
+    </>}
     <Scores shot={shot} />
     <Link to={'/shots/'+shot.id+'/rate'}>{t('sugg.editRating')}</Link>
     <Link className="plain" to="/">{t('common.done')}</Link>
+    <Toast />
   </Layout>
 }

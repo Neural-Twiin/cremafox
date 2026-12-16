@@ -65,7 +65,12 @@
     "editTitle": "Edit coffee",
     "label": "Coffee",
     "fullName": "{roaster} {name}",
-    "bags": "Bags"
+    "bags": "Bags",
+    "favouriteTitle": "Your favourite",
+    "noFavourite": "No favourite yet. Rate a shot of this coffee, then make it your favourite.",
+    "favouriteHistory": "Earlier favourites",
+    "favouriteSince": "Since {date}",
+    "favouriteRange": "{from} – {to}"
   },
   "bag": {
     "roastDate": "Roast date",
@@ -79,7 +84,8 @@
     "editTitle": "Edit bag",
     "coffeeGone": "{name} was deleted meanwhile. Choose another coffee or add it again; your dates are kept.",
     "duplicateGone": "The matching coffee was renamed meanwhile. Check the details, then tap Open bag again.",
-    "label": "Bag"
+    "label": "Bag",
+    "yourFavourite": "Your favourite"
   },
   "shot": {
     "grind": "Grind setting",
@@ -102,7 +108,8 @@
       "unrated": "From your last shot on this bag, unchanged: it isn’t rated yet.",
       "rateIt": "Rate it",
       "empty": "Your first shot on this bag.",
-      "notApplied": "From your last shot on this bag. The suggested grind wasn’t applied: see below."
+      "notApplied": "From your last shot on this bag. The suggested grind wasn’t applied: see below.",
+      "favourite": "From your favourite for {coffee}."
     },
     "changedBadge": "Suggested · was {from}",
     "grindOutOfRange": "{value} is outside this grinder’s range ({range}). Choose a setting in range to save.",
@@ -274,7 +281,10 @@
       "grinder": "This grinder was archived while you were logging. Your shot wasn’t saved. Pick another grinder, or unarchive this one.",
       "bag": "This bag was archived while you were logging. Your shot wasn’t saved. Unarchive the bag, or open a new one.",
       "coffee": "This coffee was archived while you were logging. Your shot wasn’t saved. Unarchive the coffee, or open a new bag."
-    }
+    },
+    "shot_not_rated": "Rate this shot before making it your favourite.",
+    "favourite_changed": "Your favourite for {coffee} was changed on another screen meanwhile. Compare again before replacing it.",
+    "loadFailed": "Couldn’t load this screen."
   },
   "picker": {
     "title": "Who’s brewing?",
@@ -330,7 +340,9 @@
     "unarchiveBag": "Unarchive this bag",
     "changedMeanwhile": "Someone changed this meanwhile. Check it and try again.",
     "bagUnavailable": "{which, select, coffee {This coffee is archived now} other {This bag is archived now}}, so you can’t log a shot on this bag until you unarchive it.",
-    "directionChanged": "This grinder’s finer direction was changed after you rated this shot, so the setting above may point the wrong way. Edit the rating to get a fresh suggestion."
+    "directionChanged": "This grinder’s finer direction was changed after you rated this shot, so the setting above may point the wrong way. Edit the rating to get a fresh suggestion.",
+    "makeFavourite": "Make this my favourite",
+    "isFavourite": "Your favourite"
   },
   "reason": {
     "coffee_archived": "This coffee has been archived, so unarchive it to use this bag again.",
@@ -389,6 +401,17 @@
     "rate": "Rate",
     "suggestion": "Suggested next: {change}",
     "keep": "Suggested next: keep this recipe",
-    "notRated": "Not rated"
+    "notRated": "Not rated",
+    "rateToFavourite": "Rate it to make it a favourite."
+  },
+  "fav": {
+    "replaceTitle": "Replace your favourite?",
+    "replaceBody": "Your favourite for {coffee} becomes this shot. The current one stays in your history.",
+    "current": "Current favourite",
+    "new": "This shot",
+    "replace": "Replace favourite",
+    "saved": "Saved as your favourite for {coffee}",
+    "unconfirmed": "We couldn’t confirm your favourite was saved. Try again: a favourite you haven’t seen is never replaced.",
+    "recipe": "{grind} on {grinder} · {dose} g → {yield} g in {time} s"
   }
 }

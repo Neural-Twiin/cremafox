@@ -1,3 +1,5 @@
+import { favourites,type FavouriteHistory } from '../favourites/api'
+import { CoffeeHistory } from '../favourites/FavouriteCard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
@@ -9,10 +11,14 @@ import { useSession } from '../session/session-context'
 
 export function CoffeeDetail() {
   const { id } = useParams()
-  return <Load key={id} read={client => client.read('coffees', id!)}>{data => <Detail initial={data} />}</Load>
+  const { api,active } = useSession()
+  return <Load key={id} failure="error.loadFailed" read={client =>
+    Promise.all([client.read('coffees',id!),favourites(api,active!.id).history(id!)])}>
+    {([data,history]) => <Detail initial={data} history={history} />}
+  </Load>
 }
 
-function Detail({ initial }: { initial: CoffeeRow & { bags: BagRow[] } }) {
+function Detail({ initial,history }: { history: FavouriteHistory, initial: CoffeeRow & { bags: BagRow[] } }) {
   const { t } = useTranslation()
   const { locale } = useSession()
   const [coffee, set] = useState<typeof initial | undefined>(initial)
@@ -31,6 +37,7 @@ function Detail({ initial }: { initial: CoffeeRow & { bags: BagRow[] } }) {
           <div key={key}><dt>{t('coffee.' + key)}</dt><dd>{coffee[key]}</dd></div>)}</dl>
         <Link to={'/coffees/' + coffee.id + '/edit'}>{t('common.edit')}</Link>
       </div>
+      <CoffeeHistory history={history} />
       <h2>{t('coffee.bags')}</h2>
       <ul className="records">
         {coffee.bags.map(bag => <li className="card" key={bag.id}>

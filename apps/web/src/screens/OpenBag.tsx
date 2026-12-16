@@ -1,3 +1,5 @@
+import { FavouriteMark } from '../favourites/FavouriteMark'
+import { favourites } from '../favourites/api'
 import { coffeeIdentityKey, normaliseCoffeeText, validateBag, validateCoffee } from '@crema/domain'
 import { useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,13 +24,15 @@ export function OpenBag() {
   const { state } = useLocation()
   const navigate = useNavigate()
   const back = () => navigate(state?.from ?? '/')
-  return <Load back={back} read={client => client.list('coffees')}>
-    {rows => <Opening initial={rows} back={back} />}
+  const { api,active } = useSession()
+  return <Load back={back} failure="error.loadFailed" read={client =>
+    Promise.all([client.list('coffees'),favourites(api,active!.id).list()])}>
+    {([rows,list]) => <Opening initial={rows} back={back} stars={new Set(list.map(f => f.coffeeId))} />}
   </Load>
 }
 
 type Selection = { coffee: Summary, fromDraft: boolean }
-function Opening({ initial, back }: { initial: Summary[], back: () => void }) {
+function Opening({ initial, back, stars }: { stars: Set<string>, initial: Summary[], back: () => void }) {
   const { t } = useTranslation()
   const { api, locale } = useSession()
   const client = equipment(api)
@@ -184,11 +188,13 @@ function Opening({ initial, back }: { initial: Summary[], back: () => void }) {
       <ul className="records">
         {matches.filter(c => c.id !== offer?.coffee.id).map(coffee => <li className="card" key={coffee.id}>
           {coffee.archivedAt ? <>
-            <strong>{full(coffee)}</strong><Badge />
+            <strong>{stars.has(coffee.id) && <FavouriteMark />}{full(coffee)}</strong><Badge />
             <button disabled={busy} onClick={() => run(() => chooseCoffee({ coffee, fromDraft: false }))}>
               {t('coffee.unarchiveAndUse')}
             </button>
-          </> : <button disabled={busy} onClick={() => go('existing', { coffee, fromDraft: false })}>{full(coffee)}</button>}
+          </> : <button disabled={busy} onClick={() => go('existing', { coffee, fromDraft: false })}>
+            {stars.has(coffee.id) && <FavouriteMark />}{full(coffee)}
+          </button>}
         </li>)}
       </ul>
     </> : <form noValidate ref={form.form} onSubmit={save}>

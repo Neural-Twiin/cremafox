@@ -1,6 +1,7 @@
 import { NotFoundError, StaleVersionError } from '../persistence/versioned-update'
 
 const statuses = {
+  shot_not_rated: 422, favourite_changed: 409,
   archived_equipment: 422, rating_changed: 409, grinder_direction_changed: 409,
   in_use: 409, bag_has_shots: 422, coffee_exists: 409, coffee_archived: 422,
   coffee_gone: 422, coffee_changed: 409, created_then_deleted: 410, idempotency_key_retired: 409,

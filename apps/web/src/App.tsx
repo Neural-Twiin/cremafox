@@ -1,3 +1,4 @@
+import './favourites/favourites.css'
 import { useEffect, useState } from 'react'
 import type { Detail } from './shots/api'
 import { ShotForm } from './shots/ShotForm'

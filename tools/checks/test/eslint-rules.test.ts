@@ -121,3 +121,29 @@ accepts(server, "import fs from 'fs'; export const read = fs.readFileSync")
 accepts(server, "export const m = await import('./routes/health')")
 accepts('apps/web/test/app.test.tsx', "import { App } from '../src/App'; export { App }")
 accepts('apps/web/test/app.test.tsx', "import { test } from 'vitest'; export { test }")
+
+const writer = 'apps/server/src/favourites/promote-favourite.ts'
+const outside = 'apps/server/src/shots/x.ts'
+for (const [snippet, denied] of [
+  ...[
+    'db.insert(favourites)', 'tx.update(favourites)', 'db.delete(favourites)', 'tx.update(schema.favourites)',
+    'tx.update(fav)', 'const t = favourites; db.delete(t)', "db.prepare('UPDATE favourites SET replaced_at = ?')",
+    "db.prepare('update main.favourites set x')", "'insert into \"favourites\" values (?)'",
+    "'INSERT OR REPLACE INTO favourites …'", 'tx.run(sql`DELETE FROM favourites WHERE id = ${id}`)',
+    'tx.run(sql`UPDATE ${favourites} SET replaced_at = ${now}`)', 'sql`DELETE FROM ${schema.favourites}`',
+  ].map(code => [code,true] as const),
+  ...[
+    'db.select().from(favourites)', 'db.select().from(schema.favourites)', "'SELECT * FROM favourites'",
+    'sql`SELECT * FROM ${favourites}`', "'UPDATE favourites_archive SET x'", 'tx.update(coffees)',
+    'function other(fav) { tx.update(fav) }',
+  ].map(code => [code,false] as const),
+]) {
+  test('AC13 favourite-write-path ' + snippet, async () => {
+    const code = "import { favourites, favourites as fav } from '../persistence/schema'; " +
+      "import * as schema from '../persistence/schema'; " + snippet
+    for (const file of [outside, writer, 'apps/server/test/x.ts']) {
+      const hits = (await lint(file,code)).filter(m => m.ruleId === 'crema/favourite-write-path')
+      expect(hits).toHaveLength(denied && file === outside ? 1 : 0)
+    }
+  })
+}

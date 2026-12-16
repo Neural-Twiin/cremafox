@@ -1,3 +1,4 @@
+import { destination,type Target,type Pending } from '../favourites/favourite-submission'
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ApiError, client, errorKey, unauthorized, type Profile, type Session } from '../api/client'
@@ -31,6 +32,13 @@ export function useController() {
     setExpired(true)
     setNotice(undefined)
   }))
+  const [interrupted,setInterrupted] = useState<{ target: Target, pending?: Pending }>()
+  // BrowserRouter can commit navigation after the profile update. Keep the old
+  // route unmounted until the selected person's destination is in place.
+  const [returningTo,setReturningTo] = useState<string>()
+  useLayoutEffect(() => {
+    if (pathname === returningTo) setReturningTo(undefined)
+  },[pathname,returningTo])
   const revision = useRef(0)
   const locale = active?.language ?? device
   useLayoutEffect(() => applyLanguage(locale), [locale])
@@ -52,6 +60,7 @@ export function useController() {
   function signedOut(next: 'signin' | 'setup') {
     setPrevious(undefined)
     setExpired(false)
+    setInterrupted(undefined)
     setPeople([])
     setHousehold('')
     go(next, next === 'signin' ? '/sign-in' : '/')
@@ -62,6 +71,11 @@ export function useController() {
     setExpired(false)
     setActive(profile)
     remember(lastId, profile.id)
+    if (interrupted) {
+      path = destination(interrupted.target,profile.id)
+      setReturningTo(path)
+      if (interrupted.target.personId !== profile.id) setInterrupted(undefined)
+    }
     go('active', path)
   }
 
@@ -175,6 +189,11 @@ export function useController() {
     if (!expired) return boot(login)
     setPrevious(undefined)
     revision.current = login.selectionRevision
+    if (interrupted) {
+      setExpired(false)
+      go('picker','/people')
+      return showPicker()
+    }
     const bound = created ?? active
     if (bound) return choose(bound, 'dialog')
     setExpired(false)
@@ -230,9 +249,9 @@ export function useController() {
     return true
   }
 
-  return { api, phase, active, created, expired, mismatch, locale, people, household, previous,
+  return { api, phase: returningTo ? 'loading' as const : phase, active, created, expired, mismatch, locale, people, household, previous,
     busy, setBusy, notice, setNotice, toggle, boot, signedIn, signedOut, logout, switchPerson, back,
-    showPicker, personalError, setActive,
+    showPicker, personalError, setActive, interrupted, setInterrupted,
     pick: (profile: Profile) => choose(profile, 'picker'),
     activate: (profile: Profile) => {
       setCreated(profile)

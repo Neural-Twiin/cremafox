@@ -27,7 +27,7 @@ export function Toast({ undo, busy }: { undo?: (item: Item) => void, busy?: bool
   const { toast, show } = useToast()
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
-  const text = toast ? t(toast.key, { name: toast.name }) : ''
+  const text = toast ? t(toast.key, { name: toast.name, coffee: toast.name }) : ''
   useLayoutEffect(() => {
     if (!toast) return
     const panel = ref.current!

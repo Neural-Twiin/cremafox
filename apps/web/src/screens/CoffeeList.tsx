@@ -1,3 +1,5 @@
+import { FavouriteMark } from '../favourites/FavouriteMark'
+import { favourites } from '../favourites/api'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -8,10 +10,14 @@ import { useArchiveActions } from '../equipment/use-archive-actions'
 import { useSession } from '../session/session-context'
 
 export function CoffeeList() {
-  return <Load read={client => client.list('coffees')}>{rows => <Coffees initial={rows} />}</Load>
+  const { api,active } = useSession()
+  return <Load failure="error.loadFailed" read={client =>
+    Promise.all([client.list('coffees'),favourites(api,active!.id).list()])}>
+    {([rows,list]) => <Coffees initial={rows} stars={new Set(list.map(f => f.coffeeId))} />}
+  </Load>
 }
 
-function Coffees({ initial }: { initial: (CoffeeRow & { openBagCount: number })[] }) {
+function Coffees({ initial,stars }: { stars: Set<string>, initial: (CoffeeRow & { openBagCount: number })[] }) {
   const { t } = useTranslation()
   const { locale } = useSession()
   const [all, show] = useState(false)
@@ -31,7 +37,7 @@ function Coffees({ initial }: { initial: (CoffeeRow & { openBagCount: number })[
       {visible.map(row => <li className="card" key={row.id}>
         <Link to={'/coffees/' + row.id}>
           <span className="hint">{row.roaster}</span>
-          <strong>{row.name}</strong>
+          <strong>{stars.has(row.id) && <FavouriteMark />}{row.name}</strong>
           {row.archivedAt && <Badge />}
           <span className="hint">{t('coffees.bags', { n: row.openBagCount })}</span>
         </Link>

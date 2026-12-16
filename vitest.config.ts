@@ -5,10 +5,10 @@ export default defineConfig({
   test: {
     coverage: {
       provider: 'v8',
-      include: ['packages/domain/src/{suggestion,shot}/**'],
+      include: ['packages/domain/src/{favourite.ts,suggestion/**,shot/**}'],
       reporter: [['text', { skipFull: false }]],
       thresholds: {
-        'packages/domain/src/{suggestion,shot}/**': {
+        'packages/domain/src/{favourite.ts,suggestion/**,shot/**}': {
           perFile: true, statements: 100, branches: 100, functions: 100, lines: 100,
         },
       },

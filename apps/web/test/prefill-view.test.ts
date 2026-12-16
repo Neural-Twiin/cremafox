@@ -2,7 +2,7 @@ import { expect,test } from 'vitest'
 import { parseDecimal } from '@crema/domain'
 import { initI18n } from '../src/i18n/index'
 import { prefillView } from '../src/shots/prefill-view'
-import { data,mill,adjust,keep } from './shot-fixture'
+import { data,mill,adjust,keep,favourite } from './shot-fixture'
 
 for (const locale of ['en','fr'] as const) test('AC29 A B U E C R N round-trip values and honest banners '+locale,async () => {
   const t = await initI18n(locale)
@@ -37,5 +37,25 @@ for (const locale of ['en','fr'] as const) test('AC29 A B U E C R N round-trip v
       suggestion: { ...adjust,variable: 'yield',reasonKey: 'sour',from: 35,to: 36.7 } },locale)
     expect(more.banner).toBe('shot.prefill.suggestion')
     expect(more.badge?.field).toBe('yieldG')
+  }
+})
+
+for (const locale of ['en','fr'] as const) test('AC25 favourite F C R N '+locale,async () => {
+  const t = await initI18n(locale)
+  for (const mode of ['F','C','R','N']) {
+    const archived = mode === 'R' || mode === 'N'
+    const v = prefillView({ ...data,source: 'favourite',favourite,changed: null,suggestion: null,
+      bag: { ...data.bag,coffee: { ...data.bag.coffee,name: 'Guji' } },
+      activeGrinders: mode === 'N' ? [] : [mill],
+      recipe: { ...data.recipe,grind: archived ? null : 12,grinderId: archived ? null : mill.id },
+      flags: archived ? [{ kind: 'grinder_archived',previousGrind: 12,grinderName: 'Old' }]
+        : mode === 'C' ? [{ kind: 'grind_out_of_range',value: 12,min: null,max: 10 }] : [] },locale)
+    expect(t(v.banner,v.bannerParams)).toBe(locale === 'en' ? 'From your favourite for Guji.' : 'Repris de votre favori pour Guji.')
+    expect(v.text).toEqual({ timeS: '',note: '',grind: archived ? '' : '12',doseG: (18.5).toLocaleString(locale),
+      yieldG: (36.7).toLocaleString(locale) })
+    expect(v.badge).toBeNull()
+    expect(v.blocked).toBe(mode === 'N')
+    expect(v.warnings).toEqual(archived ? [{ key: 'shot.grinderArchivedHint',value: '12',grinder: 'Old' }]
+      : mode === 'C' ? [{ key: 'shot.grindOutOfRange',value: '12' }] : [])
   }
 })

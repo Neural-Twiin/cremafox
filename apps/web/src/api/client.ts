@@ -1,3 +1,4 @@
+import type { FavouriteDetail } from '../favourites/api'
 import type { Person, ValidationIssue } from '@crema/domain'
 
 export type Profile = Pick<Person, 'id' | 'displayName' | 'language'>
@@ -8,7 +9,7 @@ export type Health = { status: 'ok' | 'setup_required' }
 export class NetworkError extends Error {}
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, readonly messageKey = 'error.' + code,
-    readonly details: { issues?: ValidationIssue[], coffeeId?: string, which?: 'bag' | 'grinder' } = {}) {
+    readonly details: { issues?: ValidationIssue[], current?: FavouriteDetail | null, coffeeId?: string, which?: 'bag' | 'grinder' } = {}) {
     super(code)
   }
 }

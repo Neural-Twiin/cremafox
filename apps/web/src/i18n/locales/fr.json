@@ -65,7 +65,12 @@
     "editTitle": "Modifier le café",
     "label": "Café",
     "fullName": "{roaster} {name}",
-    "bags": "Sacs"
+    "bags": "Sacs",
+    "favouriteTitle": "Votre favori",
+    "noFavourite": "Pas encore de favori. Évaluez un espresso de ce café, puis choisissez-le comme favori.",
+    "favouriteHistory": "Favoris précédents",
+    "favouriteSince": "Depuis le {date}",
+    "favouriteRange": "Du {from} au {to}"
   },
   "bag": {
     "roastDate": "Date de torréfaction",
@@ -79,7 +84,8 @@
     "editTitle": "Modifier le sac",
     "coffeeGone": "{name} a été supprimé entre-temps. Choisissez un autre café ou ajoutez-le de nouveau ; vos dates sont conservées.",
     "duplicateGone": "Le café correspondant a été renommé entre-temps. Vérifiez les informations, puis touchez de nouveau Ouvrir le sac.",
-    "label": "Sac"
+    "label": "Sac",
+    "yourFavourite": "Votre favori"
   },
   "shot": {
     "grind": "Mouture",
@@ -102,7 +108,8 @@
       "unrated": "Repris tel quel de votre dernier espresso avec ce sac : il n’est pas encore évalué.",
       "rateIt": "L’évaluer",
       "empty": "Votre premier espresso avec ce sac.",
-      "notApplied": "Repris de votre dernier espresso avec ce sac. La mouture suggérée n’a pas été appliquée : voir ci-dessous."
+      "notApplied": "Repris de votre dernier espresso avec ce sac. La mouture suggérée n’a pas été appliquée : voir ci-dessous.",
+      "favourite": "Repris de votre favori pour {coffee}."
     },
     "changedBadge": "Suggéré · avant {from}",
     "grindOutOfRange": "{value} est hors de la plage de ce moulin ({range}). Choisissez un réglage dans la plage pour enregistrer.",
@@ -274,7 +281,10 @@
       "grinder": "Ce moulin a été archivé pendant votre saisie. Votre espresso n’a pas été enregistré. Choisissez un autre moulin ou désarchivez celui-ci.",
       "bag": "Ce sac a été archivé pendant votre saisie. Votre espresso n’a pas été enregistré. Désarchivez le sac ou ouvrez-en un nouveau.",
       "coffee": "Ce café a été archivé pendant votre saisie. Votre espresso n’a pas été enregistré. Désarchivez le café ou ouvrez un nouveau sac."
-    }
+    },
+    "shot_not_rated": "Évaluez cet espresso avant d’en faire votre favori.",
+    "favourite_changed": "Votre favori pour {coffee} a été modifié depuis un autre écran entre-temps. Comparez de nouveau avant de le remplacer.",
+    "loadFailed": "Impossible de charger cet écran."
   },
   "picker": {
     "title": "Qui prépare le café ?",
@@ -330,7 +340,9 @@
     "unarchiveBag": "Désarchiver ce sac",
     "changedMeanwhile": "Quelqu’un l’a modifié entre-temps. Vérifiez, puis réessayez.",
     "bagUnavailable": "{which, select, coffee {Ce café est maintenant archivé} other {Ce sac est maintenant archivé}} : vous ne pourrez plus noter d’espresso avec ce sac avant de le désarchiver.",
-    "directionChanged": "Le sens « plus fin » de ce moulin a été modifié après votre évaluation : le réglage ci-dessus peut aller dans le mauvais sens. Modifiez la note pour obtenir une nouvelle suggestion."
+    "directionChanged": "Le sens « plus fin » de ce moulin a été modifié après votre évaluation : le réglage ci-dessus peut aller dans le mauvais sens. Modifiez la note pour obtenir une nouvelle suggestion.",
+    "makeFavourite": "En faire mon favori",
+    "isFavourite": "Votre favori"
   },
   "reason": {
     "coffee_archived": "Ce café a été archivé : désarchivez-le pour réutiliser ce sac.",
@@ -389,6 +401,17 @@
     "rate": "Évaluer",
     "suggestion": "Suggestion : {change}",
     "keep": "Suggestion : garder cette recette",
-    "notRated": "Non évalué"
+    "notRated": "Non évalué",
+    "rateToFavourite": "Évaluez-le pour en faire un favori."
+  },
+  "fav": {
+    "replaceTitle": "Remplacer votre favori ?",
+    "replaceBody": "Cet espresso devient votre favori pour {coffee}. L’actuel reste dans votre historique.",
+    "current": "Favori actuel",
+    "new": "Cet espresso",
+    "replace": "Remplacer le favori",
+    "saved": "Enregistré comme favori pour {coffee}",
+    "unconfirmed": "Nous n’avons pas pu confirmer l’enregistrement de votre favori. Réessayez : un favori que vous n’avez pas vu n’est jamais remplacé.",
+    "recipe": "{grind} sur {grinder} · {dose} g → {yield} g en {time} s"
   }
 }
