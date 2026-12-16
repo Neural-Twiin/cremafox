@@ -1,0 +1,20 @@
+name: crema-fox
+services:
+  crema:
+    image: ${CREMA_IMAGE:?Set CREMA_IMAGE in .env (docs/self-hosting.md) / Définissez CREMA_IMAGE dans .env (docs/self-hosting.fr.md)}
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env (docs/self-hosting.md) / Définissez SESSION_SECRET dans .env (docs/self-hosting.fr.md)}
+    ports:
+      - "${CREMA_PORT:-3000}:3000"
+    volumes:
+      - crema-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    # shortcut: failed migrations can write a backup per restart until stopped, guard upgrades in M3
+    restart: unless-stopped
+volumes:
+  crema-data:

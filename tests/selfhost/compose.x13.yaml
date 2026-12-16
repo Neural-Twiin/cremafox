@@ -1,0 +1,3 @@
+services:
+  crema:
+    restart: "no"

@@ -16,6 +16,8 @@
     "licenses:check": "node tools/checks/src/license-check.ts",
     "build": "pnpm -r build",
     "test:container": "vitest run --config tests/container/vitest.config.ts",
+    "test:selfhost": "vitest run --config tests/selfhost/vitest.config.ts",
+    "test:golden": "playwright test --config e2e/golden.config.ts",
     "test:e2e:install": "playwright install chromium",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm migrations:check && pnpm i18n:check && pnpm manifests:check && pnpm licenses:check && pnpm build"

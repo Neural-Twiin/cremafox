@@ -53,6 +53,9 @@ The last column is the point: a topic label gives an agent no reason to open a d
 | `apps/web/src/i18n/locales/` | English and formal French messages | ICU JSON | Adding a key to one locale fails CI. Reviewers must catch concatenation around translations and require one ICU message with arguments (Constitution §5.1). |
 | `tools/checks/` | Locale, manifest and dependency checks | Node, ICU parser, semver, SPDX parser, pnpm | ASCII word boundaries misread accented words. A global exception can let informal French ship. The offline GPL fixture proves the `--prod` check sees forbidden dependencies. Allowing production `link:` would hide them from pnpm's report. |
 | `Dockerfile` | Build and package the server and static web bundle | Digest-pinned Node image | A declared or inherited `VOLUME` silently gives unmounted containers anonymous storage that can disappear on removal. The image test checks both. |
+| `compose.yaml` | Run one household | Docker Compose | Removing the top-level `name` strands data in the old volume after a directory rename. The restart policy can repeat failed upgrades and fill the disk with backups. |
+| `docs/self-hosting*.md` | Installation and recovery in English and French | Compose, Git, OpenSSL, tar | A stale restore command in either language could leave a journal beside the restored database. Compare both guides with X13 B5. |
+| `tests/selfhost/` | Exercise upgrades and isolate browser tests | Docker Compose, Node, Vitest | A test migration in the production image would change real databases. Only the derived test images add SQL. The gateway provides the positive control for the no-egress check. |
 | `.github/workflows/` | Run checks on pushes and PRs | SHA-pinned actions | Stopping at the first error hides other seeded failures. Unpinned actions or `pull_request_target` can expose the repository to untrusted code. |
 | `tests/container/` | Verify image configuration and runtime | Vitest, Docker CLI | Testing only a local server misses inherited volumes and broken signal handling as PID 1. |
 | `e2e/` | Check both locales against the running image | Playwright, axe | The dev server can serve a working page even when the image lacks the compiled JavaScript. |
@@ -393,6 +396,10 @@ After checking the session, unsafe methods require an `application/json` object 
 | `CREMA_DEV_ALLOW_UNMOUNTED_DATA` | Development only. See the mount check below. |
 | `VISION_PROVIDER` and the provider key | Optional from M2, configured together on the server. Keep the key out of logs and the client. |
 
+### Self-host packaging
+
+Build from source with a tag per commit. A private `.env` supplies the required `CREMA_IMAGE` and `SESSION_SECRET`. Compose project `crema-fox` runs service `crema` with the named volume `crema-data` at `/data`. The home-network port defaults to 3000 on all interfaces (`CREMA_PORT` changes the host port). Node checks `/healthz` every 10 seconds with a 5-second timeout, three retries and a 60-second start period. Check for `ok` because `setup_required` also returns 200. With `restart: unless-stopped`, stop a failed upgrade immediately to prevent repeated backup attempts.
+
 ### Storage contract
 
 The server and every command that touches storage check these conditions in order before opening a database.
@@ -445,11 +452,11 @@ The name is `crema-schema<N>-before-<appVersion>-<YYYYMMDDTHHMMSSmmmZ>.sqlite` a
 
 ### Manual restore
 
-M1-09 documents these steps in English and French and tests them in X13 B5.
+Follow the commands in [English](self-hosting.md#manual-restore) or [français](self-hosting.fr.md#restauration-manuelle). X13 B5 mirrors these steps.
 
 1. Stop the server.
 2. Pick a backup in `DATA_DIR/backups/`. Its name `crema-schema<N>-before-<version>-<time>` gives the schema it holds, the version that was about to upgrade it and when. Use the **newest** backup whose schema matches the image you will run: it is the copy taken just before the upgrade you are undoing. Restoring discards every change made since that backup.
-3. Move the current `crema.sqlite`, and any `crema.sqlite-wal` and `crema.sqlite-shm` files next to it, into a dated folder. Nothing is deleted.
+3. Move the current `crema.sqlite` and any adjacent `crema.sqlite-wal`, `crema.sqlite-shm` and `crema.sqlite-journal` files into a dated folder. Nothing is deleted.
 4. Copy the backup to `DATA_DIR/crema.sqlite`.
 5. Start an image whose `crema --version` reports that schema (usually the one you ran before the upgrade), and check `/healthz`. Starting a newer image instead simply upgrades the restored copy again, with a fresh backup.
 

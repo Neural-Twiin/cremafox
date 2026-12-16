@@ -77,6 +77,8 @@ Each change stays within the allowed range. If a limit would leave the value unc
 
 ## 9. Hosting and AI options
 
+In M1 the operator builds from source and runs one server per volume. By default, Compose makes it reachable on the home network. See the installation and recovery guides in [English](self-hosting.md) and [French](self-hosting.fr.md).
+
 Self-hosting uses one image and one mounted data volume per household. Once set up, manual entry and the full loop work without internet access or AI keys. There is no telemetry. Follow the [storage and recovery contract](architecture.md#storage-contract) for upgrades.
 
 From M2, self-hosters can supply their own vision provider key. Without a provider the photo option stays hidden. With one, check the proposed coffee details before saving. You can always enter them manually. Suggestions and favourites work the same either way.

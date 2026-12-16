@@ -61,3 +61,60 @@ jobs:
           path: |
             playwright-report/
             test-results/**/failure-evidence.json
+
+  selfhost:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker version && docker compose version
+      - run: docker build -t crema-fox:ci .
+      - name: Build previous image from the merge base
+        run: |
+          head=$(git rev-parse HEAD)
+          prev=$(git merge-base origin/main HEAD)
+          if [ "$prev" = "$head" ]; then prev=$(git rev-parse HEAD^1); fi
+          echo "previous=$prev HEAD=$head"
+          test "$prev" != "$head"
+          git worktree add --detach "$RUNNER_TEMP/prev" "$prev"
+          docker build -t crema-fox:previous "$RUNNER_TEMP/prev"
+      - name: Build throwaway migration images
+        run: |
+          for variant in fail pass; do
+            docker build -t "crema-fox:x13-$variant" --build-arg BASE=crema-fox:ci \
+              --build-arg X13_MIGRATION="$variant" -f tests/selfhost/x13.Dockerfile tests/selfhost
+          done
+      - run: pnpm test:selfhost
+        env:
+          X13_PR_IMAGE: crema-fox:ci
+          X13_PREVIOUS_IMAGE: crema-fox:previous
+          X13_FAIL_IMAGE: crema-fox:x13-fail
+          X13_PASS_IMAGE: crema-fox:x13-pass
+      - name: Drop the Microsoft apt source (not needed by Playwright)
+        run: |
+          files=$(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d || true)
+          if [ -n "$files" ]; then echo "$files" | xargs sudo rm -f; fi
+          if grep -rqs 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d; then
+            echo 'packages.microsoft.com is still configured' >&2; exit 1
+          fi
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm i18n:check
+      - run: CREMA_IMAGE=crema-fox:ci pnpm test:golden
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: selfhost
+          path: |
+            playwright-report/
+            test-results/selfhost/
