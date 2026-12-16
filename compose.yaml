@@ -1,3 +1,4 @@
+# Another household on this host: set COMPOSE_PROJECT_NAME in its .env (docs/self-hosting.md).
 name: crema-fox
 services:
   crema:

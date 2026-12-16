@@ -8,12 +8,12 @@ Utilisez Linux amd64 (plateforme testée), Docker Engine avec le module Compose 
 
 - Utilisez **un seul serveur par volume**. Arrêtez l’ancien serveur avant de démarrer une nouvelle image. Arrêtez le serveur avant de copier ou de restaurer les données.
 - Utilisez un stockage local qui accepte les liens physiques. Les systèmes de fichiers réseau (NFS, SMB/CIFS, sshfs) ne sont pas pris en charge.
-- Compose conserve `DATA_DIR` (tout le dossier `/data`) dans `crema-fox_crema-data`. N’exécutez jamais `docker compose down -v`. Cette commande supprime les données.
+- Compose conserve `DATA_DIR` (tout le dossier `/data`) dans `crema-fox_crema-data` par défaut, ou dans `<project>_crema-data` pour [un autre foyer](#un-autre-foyer-sur-le-même-hôte). N’exécutez jamais `docker compose down -v`. Cette commande supprime les données.
 - Le port est ouvert sur toutes les interfaces. Utilisez un réseau domestique de confiance. HTTP transmet les données en clair. N’exposez jamais ce port à Internet sans HTTPS.
 
 ## Installation
 
-Exécutez les commandes une par une. Arrêtez-vous en cas d’erreur. Pour un nouveau foyer, clonez le dépôt dans un nouveau dossier. Exécutez ensuite les commandes dans le dossier qui contient `compose.yaml`. Laissez `CREMA_IMAGE`, `SESSION_SECRET` et `CREMA_PORT` indéfinies dans votre terminal pour éviter de remplacer les valeurs de `.env`.
+Exécutez les commandes une par une. Arrêtez-vous en cas d’erreur. Pour un autre foyer sur cet hôte, suivez plutôt la section [Un autre foyer sur le même hôte](#un-autre-foyer-sur-le-même-hôte). Exécutez ensuite les commandes dans le dossier qui contient `compose.yaml`. Laissez `CREMA_IMAGE`, `SESSION_SECRET`, `CREMA_PORT` et `COMPOSE_PROJECT_NAME` indéfinies dans votre terminal pour éviter de remplacer les valeurs de `.env`.
 
 ```sh
 git clone https://github.com/Neural-Twiin/cremafox.git
@@ -33,7 +33,38 @@ docker compose up -d
 docker compose ps
 ```
 
-Vérifiez l’état du serveur comme indiqué ci-dessous. Ouvrez `http://<adresse locale du serveur>:3000` sur un téléphone ou un ordinateur du même réseau. Connectez-vous avec les identifiants du foyer et ajoutez un profil par personne.
+Vérifiez l’état du serveur comme dans la section [Utilisation courante](#utilisation-courante). Ouvrez `http://<adresse locale du serveur>:3000` sur un téléphone ou un ordinateur du même réseau. Connectez-vous avec les identifiants du foyer et ajoutez un profil par personne.
+
+## Un autre foyer sur le même hôte
+
+Attribuez à chaque foyer un dossier, un fichier `.env` confidentiel, un nom de projet Compose et un port distincts. Le nom du projet détermine le volume `<project>_crema-data`. Par défaut, chaque dossier utilise `crema-fox`. **Un deuxième dossier à lui seul donne accès aux données du premier foyer** et la commande `docker compose up -d` lancée dans ce dossier remplace le serveur du premier foyer.
+
+N’ajoutez, ne modifiez et ne supprimez jamais `COMPOSE_PROJECT_NAME` pour un foyer existant.
+
+**Si vous avez déjà démarré le serveur dans un deuxième dossier sans nom de projet distinct**, exécutez `docker compose stop` dans ce dossier. Dans le dossier du premier foyer, exécutez `docker compose up -d`, vérifiez l’état du serveur comme dans la section [Utilisation courante](#utilisation-courante) et connectez-vous. Si les données semblent incorrectes, restaurez une sauvegarde en suivant la [restauration manuelle](#restauration-manuelle). Pour corriger cette erreur, n’exécutez jamais la configuration ni `docker compose down -v` et ne supprimez jamais de volume.
+
+Pour un **nouveau** foyer, laissez les variables indéfinies dans votre terminal comme dans la section [Installation](#installation). Remplacez `<name>` par un nom court et inutilisé qui commence par une lettre minuscule ou un chiffre. Utilisez uniquement des lettres minuscules, des chiffres, des tirets et des tirets bas. Remplacez `<port>` par un port libre. Par exemple, `dupont` et `3001` donnent le projet `crema-fox-dupont` sur le port 3001. Exécutez les commandes une par une et arrêtez-vous en cas d’erreur.
+
+```sh
+git clone https://github.com/Neural-Twiin/cremafox.git cremafox-<name>
+cd cremafox-<name>
+IMAGE="crema-fox:$(git rev-parse --short HEAD)"
+docker build -t "$IMAGE" .
+(umask 077; set -C; printf 'CREMA_IMAGE=%s\nSESSION_SECRET=%s\nCOMPOSE_PROJECT_NAME=crema-fox-<name>\nCREMA_PORT=<port>\n' "$IMAGE" "$(openssl rand -hex 32)" > .env)
+docker compose config | head -n 1
+```
+
+**Vérifiez le nom avant de lister les données.** La dernière commande doit afficher exactement `name: crema-fox-<name>` avec le nom choisi. Si le nom diffère, arrêtez-vous. Exécutez `unset COMPOSE_PROJECT_NAME` dans votre terminal, vérifiez la ligne dans `.env` et refaites la vérification. Affichez le contenu du volume uniquement si le nom correspond.
+
+```sh
+docker compose run --rm crema ls -A /data
+```
+
+**La liste doit être vide.** Si vous voyez des fichiers, arrêtez-vous. Un autre foyer utilise peut-être déjà ce nom. Choisissez un autre `<name>`, modifiez `COMPOSE_PROJECT_NAME` dans le fichier `.env` de ce nouveau foyer et refaites les deux vérifications.
+
+Une fois les deux vérifications réussies, reprenez à la commande de configuration de la section [Installation](#installation). Utilisez un autre nom d’utilisateur et un autre mot de passe. Démarrez le serveur, vérifiez son état et ouvrez `http://<adresse locale du serveur>:<port>`. Sur un téléphone ou un ordinateur partagé, utilisez un profil de navigateur distinct pour chaque foyer. Dans un même profil, la connexion à un foyer vous déconnecte de l’autre.
+
+Exécutez toutes les commandes suivantes (sauvegarde, mise à niveau, restauration et réinitialisation du mot de passe) dans le dossier du foyer concerné. Gardez une copie externe et un fichier `.env` distincts pour chaque foyer.
 
 ## Utilisation courante
 
@@ -134,6 +165,8 @@ Consultez immédiatement `docker compose ps` et surveillez l’état jusqu’à 
 
 Munissez-vous de l’archive et du fichier `.env` sauvegardé. Relevez `<sha>` sur la ligne `CREMA_IMAGE=crema-fox:<sha>` de ce fichier. Clonez le dépôt et construisez la même révision.
 
+Pour un autre foyer, remplacez les deux premières commandes ci-dessous par `git clone https://github.com/Neural-Twiin/cremafox.git cremafox-<name>` et `cd cremafox-<name>`. Après avoir rétabli le fichier `.env` et avant de lister ou d’extraire les fichiers, vérifiez que `docker compose config | head -n 1` affiche le nom du projet enregistré dans ce fichier. Arrêtez-vous si le nom diffère.
+
 ```sh
 git clone https://github.com/Neural-Twiin/cremafox.git
 cd cremafox
@@ -174,5 +207,6 @@ Consultez `docker compose logs crema`. Après correction, vérifiez l’image av
 | `backup.failed` | Libérez de l’espace ou corrigez les droits d’écriture sur `backups/`, puis démarrez le serveur. |
 | `storage.*` | Vérifiez le montage local sur `/data`, l’espace libre et les droits d’écriture de l’utilisateur `node` de l’image. |
 | `config.session_secret_missing` | Rétablissez `SESSION_SECRET` dans `.env` (au moins 32 caractères). |
-| `db.not_from_setup` | Vérifiez le volume. Préservez les fichiers et restaurez une copie fiable. Pour un nouveau foyer, utilisez un volume vide. |
+| `db.not_from_setup` | Vérifiez le volume. Préservez les fichiers et restaurez une copie fiable. Pour un [nouveau foyer](#un-autre-foyer-sur-le-même-hôte), utilisez un volume vide. |
+| `setup.db_exists` | Ce projet contient déjà une base de données. **Ne démarrez pas le serveur.** Comparez le résultat de `docker compose config \| head -n 1` au nom de projet prévu pour ce foyer. Pour un nouveau foyer, suivez la section [Un autre foyer sur le même hôte](#un-autre-foyer-sur-le-même-hôte). |
 | `setup_required` | Lors de la première installation uniquement, arrêtez le serveur, exécutez la configuration et redémarrez. Après une restauration, suivez les consignes de récupération ci-dessus. |

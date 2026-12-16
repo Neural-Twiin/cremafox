@@ -1,15 +1,25 @@
 import { randomUUID } from 'node:crypto'
 import { expect } from 'vitest'
 
-export async function signIn({ baseURL, username, password }: {
+type Login = {
   baseURL: string, username: string, password: string
-}, existingPerson?: string) {
+}
+
+export async function loginStatus({ baseURL, username, password }: Login) {
+  const response = await fetch(baseURL + '/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }),
+  })
+  return response.status
+}
+
+export async function signIn({ baseURL, username, password }: Login, existingPerson?: string) {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  async function request(path: string, body?: object, method = body ? 'POST' : 'GET') {
+  async function request(path: string, body?: object, method = body ? 'POST' : 'GET', status?: number) {
     const response = await fetch(baseURL + '/api/' + path, {
       method, headers: { ...headers, 'Idempotency-Key': randomUUID() }, body: JSON.stringify(body),
     })
-    expect(response.ok, path + ' returned ' + response.status).toBe(true)
+    if (status !== undefined) expect(response.status, path).toBe(status)
+    else expect(response.ok, path + ' returned ' + response.status).toBe(true)
     if (path === 'auth/login') {
       const cookie = response.headers.get('set-cookie')?.split(';')[0]
       if (!cookie) throw new Error('Missing household session')
@@ -23,6 +33,9 @@ export async function signIn({ baseURL, username, password }: {
   headers['X-Crema-Person'] = personId
   return {
     personId,
+    get(path: string, status?: number) {
+      return request(path, undefined, 'GET', status)
+    },
     async equipment() {
       const { id: grinderId } = await request('grinders', { name: 'Mill', finerIs: 'higher' })
       const bag = await request('bags', { newCoffee: { name: 'Kenya', roaster: 'Traffic' } })

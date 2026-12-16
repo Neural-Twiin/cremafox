@@ -53,9 +53,9 @@ The last column is the point: a topic label gives an agent no reason to open a d
 | `apps/web/src/i18n/locales/` | English and formal French messages | ICU JSON | Adding a key to one locale fails CI. Reviewers must catch concatenation around translations and require one ICU message with arguments (Constitution §5.1). |
 | `tools/checks/` | Locale, manifest and dependency checks | Node, ICU parser, semver, SPDX parser, pnpm | ASCII word boundaries misread accented words. A global exception can let informal French ship. The offline GPL fixture proves the `--prod` check sees forbidden dependencies. Allowing production `link:` would hide them from pnpm's report. |
 | `Dockerfile` | Build and package the server and static web bundle | Digest-pinned Node image | A declared or inherited `VOLUME` silently gives unmounted containers anonymous storage that can disappear on removal. The image test checks both. |
-| `compose.yaml` | Run one household | Docker Compose | Removing the top-level `name` strands data in the old volume after a directory rename. The restart policy can repeat failed upgrades and fill the disk with backups. |
+| `compose.yaml` | Run one household | Docker Compose | Removing the top-level `name` strands data in the old volume after a directory rename. A second checkout on the same Docker host shares the pinned name, opens the first household’s volume and replaces its container (CREMA-21). Give each extra household its own `COMPOSE_PROJECT_NAME`. The restart policy can repeat failed upgrades and fill the disk with backups. |
 | `docs/self-hosting*.md` | Installation and recovery in English and French | Compose, Git, OpenSSL, tar | A stale restore command in either language could leave a journal beside the restored database. Compare both guides with X13 B5. |
-| `tests/selfhost/` | Exercise upgrades and isolate browser tests | Docker Compose, Node, Vitest | A test migration in the production image would change real databases. Only the derived test images add SQL. The gateway provides the positive control for the no-egress check. |
+| `tests/selfhost/` | Exercise upgrades and isolate browser tests | Docker Compose, Node, Vitest | A test migration in the production image would change real databases. Only the derived test images add SQL. The gateway provides the positive control for the no-egress check. The households test verifies each random project with `docker compose config` before any mutating command and tears down only with `-p <verified name>`. Cleanup under `crema-fox` could delete a developer’s real household. |
 | `.github/workflows/` | Run checks on pushes and PRs | SHA-pinned actions | Stopping at the first error hides other seeded failures. Unpinned actions or `pull_request_target` can expose the repository to untrusted code. |
 | `tests/container/` | Verify image configuration and runtime | Vitest, Docker CLI | Testing only a local server misses inherited volumes and broken signal handling as PID 1. |
 | `e2e/` | Check both locales against the running image | Playwright, axe | The dev server can serve a working page even when the image lacks the compiled JavaScript. |
@@ -400,6 +400,8 @@ After checking the session, unsafe methods require an `application/json` object 
 
 Build from source with a tag per commit. A private `.env` supplies the required `CREMA_IMAGE` and `SESSION_SECRET`. Compose project `crema-fox` runs service `crema` with the named volume `crema-data` at `/data`. The home-network port defaults to 3000 on all interfaces (`CREMA_PORT` changes the host port). Node checks `/healthz` every 10 seconds with a 5-second timeout, three retries and a 60-second start period. Check for `ok` because `setup_required` also returns 200. With `restart: unless-stopped`, stop a failed upgrade immediately to prevent repeated backup attempts.
 
+Each extra household on the same Docker host needs its own folder and private `.env` with a distinct `COMPOSE_PROJECT_NAME` and free `CREMA_PORT`. The project name selects the volume `<project>_crema-data`. Without it a second folder shares `crema-fox_crema-data` and its `docker compose up -d` replaces the first household’s container. Use separate browser profiles because households on one hostname share the `crema_session` cookie name across ports.
+
 ### Storage contract
 
 The server and every command that touches storage check these conditions in order before opening a database.
@@ -462,6 +464,7 @@ Follow the commands in [English](self-hosting.md#manual-restore) or [français](
 
 - **Off-box copies.** The backups live on the same volume. The docs tell the operator to copy `DATA_DIR` elsewhere with the server stopped; scheduled or off-box backups are M3.
 - **Moved to M3:** a guided `crema restore-backup` command with an automatic pre-restore copy, an upgrade log, a single-instance volume lock and backup pruning. M1's backup naming and refusal message don't depend on them, so M3 can add them without a data migration.
+- **Deferred to M3 (CREMA-21).** Guided recovery after two checkouts shared one Compose project. M1 covers stopping the mistaken checkout, checking the first household and [Manual restore](#manual-restore).
 
 ## 4. ADR index
 

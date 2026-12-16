@@ -8,12 +8,12 @@ Use Linux amd64 (the tested platform), Docker Engine with the Compose v2 plugin 
 
 - Run **one server per volume**. Stop the old server before starting a new image. Stop the server before copying or restoring data.
 - Use local storage with hard links. Network filesystems (NFS, SMB/CIFS, sshfs) are unsupported.
-- Compose keeps `DATA_DIR` (the whole `/data` directory) in `crema-fox_crema-data`. Never run `docker compose down -v`. It deletes the data.
+- Compose keeps `DATA_DIR` (the whole `/data` directory) in `crema-fox_crema-data` by default, or `<project>_crema-data` for [another household](#another-household-on-the-same-host). Never run `docker compose down -v`. It deletes the data.
 - The port listens on all interfaces. Use a trusted home network. HTTP is unencrypted. Never expose it to the internet without HTTPS.
 
 ## Install
 
-Run commands one at a time. Stop on errors. Use a fresh checkout for a new household. Work in the directory containing `compose.yaml` from now on. Leave `CREMA_IMAGE`, `SESSION_SECRET` and `CREMA_PORT` unset in your shell so they do not override `.env`.
+Run commands one at a time. Stop on errors. For another household on this host, follow [Another household on the same host](#another-household-on-the-same-host) instead. Work in the directory containing `compose.yaml` from now on. Leave `CREMA_IMAGE`, `SESSION_SECRET`, `CREMA_PORT` and `COMPOSE_PROJECT_NAME` unset in your shell so they do not override `.env`.
 
 ```sh
 git clone https://github.com/Neural-Twiin/cremafox.git
@@ -33,7 +33,38 @@ docker compose up -d
 docker compose ps
 ```
 
-Check readiness as below. Open `http://<server LAN address>:3000` on a phone or computer on the same network. Sign in with the shared login and add a profile for each person.
+Check readiness as in [Everyday operation](#everyday-operation). Open `http://<server LAN address>:3000` on a phone or computer on the same network. Sign in with the shared login and add a profile for each person.
+
+## Another household on the same host
+
+Give each household its own folder, private `.env`, Compose project name and port. The project name determines the volume `<project>_crema-data`. By default every folder uses `crema-fox`. **A second folder alone opens the first household’s data**, and running `docker compose up -d` there replaces the first household’s server.
+
+Never add, change or remove `COMPOSE_PROJECT_NAME` for an existing household.
+
+**If you already started a second checkout without its own project name**, run `docker compose stop` in that checkout. In the first household’s folder, run `docker compose up -d`, check readiness as in [Everyday operation](#everyday-operation) and sign in. If the data looks wrong, restore a backup using [Manual restore](#manual-restore). Never run setup, run `docker compose down -v` or delete a volume to fix this.
+
+For a **new** household, leave the shell variables unset as in [Install](#install). Replace `<name>` with an unused short name starting with a lowercase letter or digit. Use only lowercase letters, digits, hyphens and underscores. Replace `<port>` with a free port. For example, `dupont` and `3001` give project `crema-fox-dupont` on port 3001. Run one command at a time and stop on errors.
+
+```sh
+git clone https://github.com/Neural-Twiin/cremafox.git cremafox-<name>
+cd cremafox-<name>
+IMAGE="crema-fox:$(git rev-parse --short HEAD)"
+docker build -t "$IMAGE" .
+(umask 077; set -C; printf 'CREMA_IMAGE=%s\nSESSION_SECRET=%s\nCOMPOSE_PROJECT_NAME=crema-fox-<name>\nCREMA_PORT=<port>\n' "$IMAGE" "$(openssl rand -hex 32)" > .env)
+docker compose config | head -n 1
+```
+
+**Check the name before listing any data.** The last command must print exactly `name: crema-fox-<name>` with your chosen name. If it differs, stop. Run `unset COMPOSE_PROJECT_NAME` in your shell, check the line in `.env` and repeat the name check. Only when it matches, list the volume contents.
+
+```sh
+docker compose run --rm crema ls -A /data
+```
+
+**The listing must be empty.** If you see any files, stop. Another household may already use this name. Choose another `<name>`, update `COMPOSE_PROJECT_NAME` in this new household’s `.env` and repeat both checks.
+
+Once both checks pass, continue at the setup command in [Install](#install). Use a different username and password. Start the server, check readiness and open `http://<server LAN address>:<port>`. On a shared phone or computer, use a separate browser profile for each household. In one profile, signing in to one household signs you out of the other.
+
+Run every later command (backup, upgrade, restore and password reset) in that household’s folder. Keep a separate off-box copy and `.env` for each household.
 
 ## Everyday operation
 
@@ -134,6 +165,8 @@ Check `docker compose ps` immediately and monitor until healthy. On `restarting`
 
 Use the archive and its saved `.env`. Read `<sha>` from the saved `CREMA_IMAGE=crema-fox:<sha>` line. Clone and build the same revision.
 
+For another household, use `git clone https://github.com/Neural-Twiin/cremafox.git cremafox-<name>` and `cd cremafox-<name>` instead of the first two commands below. After restoring its `.env` and before listing or extracting files, check that `docker compose config | head -n 1` prints the project name saved in that file. Stop if it differs.
+
 ```sh
 git clone https://github.com/Neural-Twiin/cremafox.git
 cd cremafox
@@ -174,5 +207,6 @@ Read `docker compose logs crema`. After correcting a problem, verify the image w
 | `backup.failed` | Free space or fix write permissions on `backups/`, then start. |
 | `storage.*` | Check the local mount at `/data`, free space and write access for the image’s `node` user. |
 | `config.session_secret_missing` | Restore `SESSION_SECRET` in `.env` (at least 32 characters). |
-| `db.not_from_setup` | Check the volume. Preserve the files and recover a known good copy. For a new household use an empty volume. |
+| `db.not_from_setup` | Check the volume. Preserve the files and recover a known good copy. For a [new household](#another-household-on-the-same-host), use an empty volume. |
+| `setup.db_exists` | This project already has a database. **Do not start the server.** Compare `docker compose config \| head -n 1` with the expected project name for this household. For a new household, follow [Another household on the same host](#another-household-on-the-same-host). |
 | `setup_required` | First install only, stop the server, run setup and start again. After a restore follow the recovery instructions above. |
