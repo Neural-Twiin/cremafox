@@ -8,9 +8,9 @@ Use these steps to capture the Crema Fox app shell in English and French.
 
 ## Self-hosting guide captures
 
-**Isolate the default Compose project.** Ports 3000 and 3001 are busy on node-d. To follow the [install steps](../docs/self-hosting.md#install) unchanged, use a throwaway `docker:dind` host with `-e DOCKER_TLS_CERTDIR=`. Use item 1’s random loopback mapping for each of 2375, 3000 and 3001.
+**Isolate the default Compose project.** Ports 3000 and 3001 are busy on node-d. To follow the [install steps](../docs/self-hosting.md#install) unchanged, run a throwaway `docker:dind` host with `--privileged` and `-e DOCKER_TLS_CERTDIR=`. Use item 1’s random loopback mapping for each of 2375, 3000 and 3001.
 
-**Save all three mappings with `docker port <dind>` before exporting `DOCKER_HOST`.** Set `DOCKER_HOST=tcp://127.0.0.1:<port>` using the host port mapped to 2375. After export, the inner daemon can’t see the outer container, so the lookup returns no mappings.
+**Save all three mappings with `docker port <dind>` before exporting `DOCKER_HOST`.** Set `DOCKER_HOST=tcp://127.0.0.1:<port>` using the host port mapped to 2375. After export, the inner daemon can’t see the outer container, so the lookup fails with `No such container`.
 
 **Run `docker compose run --rm crema crema setup` through a pseudo-terminal.** Use Python’s `pty` to answer the interactive prompts without changing the command.
 
