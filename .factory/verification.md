@@ -6,6 +6,14 @@ Use these steps to capture the Crema Fox app shell in English and French.
 2. **Wait for the server.** The first request to `/healthz` after `docker run` can hit a connection reset. Run `curl --retry 15 --retry-all-errors --fail "http://$addr/healthz"` and wait for it to succeed.
 3. **Set the browser context locale before opening `http://$addr/`.** The shell uses the first entry in `navigator.languages`. Capture English in an `en-US` context and French in a separate `fr-FR` context.
 
+## Self-hosting guide captures
+
+**Isolate the default Compose project.** Ports 3000 and 3001 are busy on node-d. To follow the [install steps](../docs/self-hosting.md#install) unchanged, use a throwaway `docker:dind` host with `-e DOCKER_TLS_CERTDIR=`. Use item 1’s random loopback mapping for each of 2375, 3000 and 3001.
+
+**Save all three mappings with `docker port <dind>` before exporting `DOCKER_HOST`.** Set `DOCKER_HOST=tcp://127.0.0.1:<port>` using the host port mapped to 2375. After export, the inner daemon can’t see the outer container, so the lookup returns no mappings.
+
+**Run `docker compose run --rm crema crema setup` through a pseudo-terminal.** Use Python’s `pty` to answer the interactive prompts without changing the command.
+
 # Playwright captures
 
 **Run holdout or ad hoc checks in a Playwright spec under `.factory-tmp/<thread>/`.** Import `test` from `e2e/fixtures`. Its `instance` fixture gives each test a fresh container, volume and household login.
